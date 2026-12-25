@@ -3,39 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aurora IPTV - Gelişmiş MAC & Çoklu Liste Yönetim Paneli</title>
+<title>Aurora IPTV - Uzaktan Yönetim Paneli</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
   body {
-    margin: 0; padding: 24px;
+    margin: 0; padding: 20px;
     background: linear-gradient(135deg, #040d1a 0%, #091e36 50%, #050f1e 100%);
     color: #f8fafc; min-height: 100vh;
   }
+  /* ŞİFRELİ GİRİŞ EKRANI */
+  #loginOverlay {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at top, #0c2444 0%, #040a14 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 9999;
+  }
+  .login-box {
+    width: 100%; max-width: 400px;
+    background: rgba(12, 26, 51, 0.92);
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    border-radius: 24px; padding: 32px 26px;
+    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .login-box h1 { margin: 0 0 8px; color: #38bdf8; font-size: 24px; }
+  .login-box p { margin: 0 0 22px; color: #94a3b8; font-size: 13px; }
+
+  /* ANA PANEL */
   .container {
     max-width: 1200px; margin: 0 auto;
-    display: grid; grid-template-columns: 1.1fr 1.2fr; gap: 24px;
+    display: none; grid-template-columns: 1.1fr 1.2fr; gap: 22px;
   }
   @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
   .card {
-    background: rgba(12, 26, 51, 0.85);
+    background: rgba(12, 26, 51, 0.88);
     border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 20px; padding: 24px;
+    border-radius: 20px; padding: 22px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.45);
   }
   h2 {
-    margin-top: 0; color: #38bdf8; font-size: 20px;
+    margin-top: 0; color: #38bdf8; font-size: 19px;
     border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding-bottom: 12px;
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
   input {
-    width: 100%; padding: 11px 14px; border-radius: 10px;
+    width: 100%; padding: 12px 14px; border-radius: 10px;
     border: 1px solid rgba(56, 189, 248, 0.3);
-    background: rgba(6, 13, 28, 0.9); color: #fff; font-size: 14px; outline: none;
+    background: rgba(6, 13, 28, 0.92); color: #fff; font-size: 15px; outline: none;
   }
   input:focus { border-color: #facc15; }
   .slot-box {
-    background: rgba(6, 14, 31, 0.75);
+    background: rgba(6, 14, 31, 0.78);
     border: 1px solid rgba(125, 211, 252, 0.25);
     border-radius: 14px; padding: 14px; margin-top: 14px;
   }
@@ -44,8 +62,9 @@
     color: #facc15; font-weight: bold; font-size: 14px; margin-bottom: 8px;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
   .btn {
-    border: none; border-radius: 12px; padding: 12px 18px;
+    border: none; border-radius: 12px; padding: 13px 18px;
     font-weight: bold; font-size: 14px; cursor: pointer; transition: 0.2s;
   }
   .btn-primary {
@@ -58,18 +77,19 @@
     background: rgba(34, 197, 94, 0.18); color: #4ade80;
     border: 1px dashed #22c55e;
   }
-  .btn-add-slot:hover { background: rgba(34, 197, 94, 0.3); }
   .btn-remove-slot {
     background: rgba(239, 68, 68, 0.2); color: #fca5a5;
     border: 1px solid rgba(239, 68, 68, 0.4);
-    padding: 4px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
   }
-  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+  .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 8px; }
   .btn-edit { background: #0284c7; color: #fff; margin-right: 6px; }
   .btn-del { background: #dc2626; color: #fff; }
   .btn-refresh { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+  .btn-logout { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(56, 189, 248, 0.15); }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(56, 189, 248, 0.15); white-space: nowrap; }
   th { color: #38bdf8; font-weight: 700; }
   .badge {
     background: rgba(250, 204, 21, 0.15); color: #facc15;
@@ -80,12 +100,27 @@
 </head>
 <body>
 
-<div class="container">
+<!-- YÖNETİCİ GİRİŞ EKRANI -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <h1>AURORA IPTV</h1>
+    <p>Yönetim Paneline Erişmek İçin Şifrenizi Girin</p>
+    <input type="password" id="adminPassInput" placeholder="Admin Şifresi" onkeydown="if(event.key==='Enter') checkAdminLogin()">
+    <button type="button" class="btn btn-primary" onclick="checkAdminLogin()">Panele Giriş Yap</button>
+    <div id="loginError" style="color:#fca5a5; font-size:13px; margin-top:12px; font-weight:bold;"></div>
+  </div>
+</div>
+
+<!-- ANA YÖNETİM PANELİ -->
+<div class="container" id="mainContainer">
   <!-- SOL PANEL: CİHAZ & ÇOKLU LİSTE FORMU -->
   <div class="card">
     <h2>
       <span>AURORA IPTV PANEL</span>
-      <button class="btn btn-sm btn-refresh" onclick="resetForm()">+ Yeni Cihaz</button>
+      <div>
+        <button class="btn btn-sm btn-refresh" onclick="resetForm()">+ Yeni Cihaz</button>
+        <button class="btn btn-sm btn-logout" onclick="logoutAdmin()">Çıkış</button>
+      </div>
     </h2>
 
     <div class="grid-2">
@@ -118,25 +153,54 @@
       <button class="btn btn-sm btn-refresh" onclick="loadDevices()">↻ Yenile</button>
     </h2>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Rumuz / Listeler</th>
-          <th>MAC Adresi</th>
-          <th>Key</th>
-          <th>İşlem</th>
-        </tr>
-      </thead>
-      <tbody id="deviceTableBody">
-        <tr><td colspan="4">Yükleniyor...</td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rumuz / Listeler</th>
+            <th>MAC Adresi</th>
+            <th>Key</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="deviceTableBody">
+          <tr><td colspan="4">Yükleniyor...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <script>
+  // BURADAN YÖNETİCİ GİRİŞ ŞİFRENİZİ DEĞİŞTİREBİLİRSİNİZ
+  const ADMIN_PASS = "1923";
+
+  // SABİT FIREBASE VERİTABANI ADRESİ
   const FIREBASE_URL = "https://auroraiptv-default-rtdb.europe-west1.firebasedatabase.app";
+
   let slotsData = [];
+
+  function checkAdminLogin() {
+    const entered = document.getElementById("adminPassInput").value.trim();
+    if (entered === ADMIN_PASS) {
+      sessionStorage.setItem("aurora_admin_auth", "1");
+      unlockPanel();
+    } else {
+      document.getElementById("loginError").textContent = "Hatalı yönetici şifresi!";
+    }
+  }
+
+  function unlockPanel() {
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("mainContainer").style.display = "grid";
+    if (slotsData.length === 0) addPlaylistSlot();
+    loadDevices();
+  }
+
+  function logoutAdmin() {
+    sessionStorage.removeItem("aurora_admin_auth");
+    location.reload();
+  }
 
   function formatMac(el) {
     let v = el.value.replace(/[^a-fA-F0-9]/g, '').toUpperCase().slice(0, 12);
@@ -226,7 +290,6 @@
       return;
     }
 
-    // 1. listeyi geriye dönük uyumluluk için ana alana, tüm listeleri 'playlists' dizisine yazar
     const first = validLists[0];
     const payload = {
       key: key,
@@ -250,11 +313,13 @@
         statusEl.textContent = `✔ ${mac} cihazına ${validLists.length} adet liste tanımlandı!`;
         loadDevices();
       } else {
-        throw new Error("HTTP Hatası");
+        const errText = await res.text();
+        statusEl.style.color = "#fca5a5";
+        statusEl.textContent = `Hata (${res.status}): ${errText}`;
       }
     } catch (e) {
       statusEl.style.color = "#fca5a5";
-      statusEl.textContent = "Kayıt sırasında hata oluştu!";
+      statusEl.textContent = `Bağlantı Hatası: ${e.message}`;
     }
   }
 
@@ -289,7 +354,7 @@
         tbody.appendChild(tr);
       });
     } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="4">Bağlantı hatası!</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="color:#fca5a5;">Bağlantı hatası!</td></tr>`;
     }
   }
 
@@ -316,9 +381,9 @@
     loadDevices();
   }
 
-  // Başlangıçta 1 boş liste slotu ve kayıtlı cihazları yükle
-  addPlaylistSlot();
-  loadDevices();
+  if (sessionStorage.getItem("aurora_admin_auth") === "1") {
+    unlockPanel();
+  }
 </script>
 </body>
 </html>
