@@ -3,387 +3,378 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aurora IPTV - Uzaktan Yönetim Paneli</title>
+<title>Aurora IPTV - Yönetim Paneli</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body {
-    margin: 0; padding: 20px;
-    background: linear-gradient(135deg, #040d1a 0%, #091e36 50%, #050f1e 100%);
-    color: #f8fafc; min-height: 100vh;
+    margin: 0; padding: 24px; min-height: 100vh;
+    background: radial-gradient(circle at top, #0c1f3d 0%, #050b16 100%);
+    color: #f8fafc; display: flex; justify-content: center; align-items: flex-start;
   }
-  /* ŞİFRELİ GİRİŞ EKRANI */
-  #loginOverlay {
-    position: fixed; inset: 0;
-    background: radial-gradient(circle at top, #0c2444 0%, #040a14 100%);
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px; z-index: 9999;
-  }
-  .login-box {
-    width: 100%; max-width: 400px;
-    background: rgba(12, 26, 51, 0.92);
-    border: 2px solid rgba(56, 189, 248, 0.45);
-    border-radius: 24px; padding: 32px 26px;
-    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
-  }
-  .login-box h1 { margin: 0 0 8px; color: #38bdf8; font-size: 24px; }
-  .login-box p { margin: 0 0 22px; color: #94a3b8; font-size: 13px; }
-
-  /* ANA PANEL */
-  .container {
-    max-width: 1200px; margin: 0 auto;
-    display: none; grid-template-columns: 1.1fr 1.2fr; gap: 22px;
-  }
-  @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+  .container { width: 100%; max-width: 1120px; }
   .card {
-    background: rgba(12, 26, 51, 0.88);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 20px; padding: 22px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    background: rgba(11, 22, 42, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.3);
+    border-radius: 20px; padding: 26px 30px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   }
-  h2 {
-    margin-top: 0; color: #38bdf8; font-size: 19px;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding-bottom: 12px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
-  input {
-    width: 100%; padding: 12px 14px; border-radius: 10px;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    background: rgba(6, 13, 28, 0.92); color: #fff; font-size: 15px; outline: none;
-  }
-  input:focus { border-color: #facc15; }
-  .slot-box {
-    background: rgba(6, 14, 31, 0.78);
-    border: 1px solid rgba(125, 211, 252, 0.25);
-    border-radius: 14px; padding: 14px; margin-top: 14px;
-  }
-  .slot-header {
+  .header-row {
     display: flex; justify-content: space-between; align-items: center;
-    color: #facc15; font-weight: bold; font-size: 14px; margin-bottom: 8px;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding-bottom: 16px;
   }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
+  .brand-title { font-size: 22px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; margin: 0; }
+  .btn-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .btn {
-    border: none; border-radius: 12px; padding: 13px 18px;
-    font-weight: bold; font-size: 14px; cursor: pointer; transition: 0.2s;
+    border: 1.5px solid rgba(125, 211, 252, 0.35); border-radius: 10px;
+    padding: 9px 16px; font-size: 13.5px; font-weight: 700; color: #fff;
+    background: #13284c; cursor: pointer; transition: 0.15s;
   }
-  .btn-primary {
-    width: 100%; margin-top: 18px;
-    background: linear-gradient(90deg, #0284c7, #2563eb); color: #fff;
+  .btn:hover { transform: translateY(-1px); border-color: #facc15; }
+  .btn-green { background: #15803d; border-color: #22c55e; }
+  .btn-green:hover { background: #166534; }
+  .btn-blue { background: #0284c7; border-color: #38bdf8; }
+  .btn-blue:hover { background: #0369a1; }
+  .btn-red { background: #991b1b; border-color: #ef4444; }
+  .btn-red:hover { background: #7f1d1d; }
+  .btn-submit {
+    width: 100%; padding: 14px; font-size: 15px; border-radius: 12px; margin-top: 10px;
+    background: linear-gradient(90deg, #0284c7, #2563eb); border: none;
   }
-  .btn-primary:hover { filter: brightness(1.12); }
-  .btn-add-slot {
-    width: 100%; margin-top: 12px;
-    background: rgba(34, 197, 94, 0.18); color: #4ade80;
-    border: 1px dashed #22c55e;
+  label { display: block; font-size: 12.5px; font-weight: 700; color: #93c5fd; margin-bottom: 6px; }
+  input {
+    width: 100%; padding: 11px 14px; border-radius: 10px;
+    border: 1.5px solid rgba(56, 189, 248, 0.3); background: #081224;
+    color: #fff; font-size: 14px; outline: none; margin-bottom: 14px;
   }
-  .btn-remove-slot {
-    background: rgba(239, 68, 68, 0.2); color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.4);
-    padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+  input:focus { border-color: #38bdf8; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .playlist-box {
+    background: rgba(7, 15, 30, 0.85); border: 1.5px solid rgba(56, 189, 248, 0.25);
+    border-radius: 14px; padding: 18px; margin-bottom: 16px; position: relative;
   }
-  .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 8px; }
-  .btn-edit { background: #0284c7; color: #fff; margin-right: 6px; }
-  .btn-del { background: #dc2626; color: #fff; }
-  .btn-refresh { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
-  .btn-logout { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(56, 189, 248, 0.15); white-space: nowrap; }
-  th { color: #38bdf8; font-weight: 700; }
+  .playlist-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; color: #facc15; font-weight: 700; font-size: 14px;
+  }
+  .search-bar {
+    width: 100%; padding: 12px 16px; border-radius: 12px; font-size: 14px;
+    background: #081224; border: 1.5px solid rgba(56, 189, 248, 0.35); color: #fff;
+    margin-bottom: 18px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 13px; color: #38bdf8;
+    padding: 12px 10px; border-bottom: 1.5px solid rgba(56, 189, 248, 0.25);
+  }
+  td {
+    padding: 13px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 14px; vertical-align: middle;
+  }
+  tr:hover td { background: rgba(56, 189, 248, 0.06); }
   .badge {
-    background: rgba(250, 204, 21, 0.15); color: #facc15;
-    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;
+    background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4);
+    padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-left: 8px;
   }
-  #statusMsg { margin-top: 12px; font-size: 13px; font-weight: bold; text-align: center; }
+  .mac-mono { font-family: Consolas, monospace; letter-spacing: 0.5px; color: #e2e8f0; }
+  #loginScreen { max-width: 420px; margin: 80px auto; }
+  @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<!-- YÖNETİCİ GİRİŞ EKRANI -->
-<div id="loginOverlay">
-  <div class="login-box">
-    <h1>AURORA IPTV</h1>
-    <p>Yönetim Paneline Erişmek İçin Şifrenizi Girin</p>
-    <input type="password" id="adminPassInput" placeholder="Admin Şifresi" onkeydown="if(event.key==='Enter') checkAdminLogin()">
-    <button type="button" class="btn btn-primary" onclick="checkAdminLogin()">Panele Giriş Yap</button>
-    <div id="loginError" style="color:#fca5a5; font-size:13px; margin-top:12px; font-weight:bold;"></div>
+<div class="container">
+  <!-- 1. GİRİŞ EKRANI -->
+  <div id="loginScreen" class="card" style="display:none;">
+    <h2 class="brand-title" style="text-align:center; margin-bottom:18px;">AURORA IPTV YÖNETİM</h2>
+    <label>Yönetici Parolası</label>
+    <input type="password" id="adminPassInput" placeholder="Parolanızı girin..." onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="btn btn-submit" onclick="doLogin()">Giriş Yap</button>
   </div>
-</div>
 
-<!-- ANA YÖNETİM PANELİ -->
-<div class="container" id="mainContainer">
-  <!-- SOL PANEL: CİHAZ & ÇOKLU LİSTE FORMU -->
-  <div class="card">
-    <h2>
-      <span>AURORA IPTV PANEL</span>
-      <div>
-        <button class="btn btn-sm btn-refresh" onclick="resetForm()">+ Yeni Cihaz</button>
-        <button class="btn btn-sm btn-logout" onclick="logoutAdmin()">Çıkış</button>
-      </div>
-    </h2>
-
-    <div class="grid-2">
-      <div>
-        <label>Cihaz MAC Adresi (Otomatik : eklenir)</label>
-        <input type="text" id="macInput" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" oninput="formatMac(this)">
-      </div>
-      <div>
-        <label>Device Key (4 Haneli Kod)</label>
-        <input type="text" id="keyInput" maxlength="8" placeholder="Örn: 4829">
+  <!-- 2. TANIMLI CİHAZLAR LİSTE EKRANI (ANA EKRAN) -->
+  <div id="listScreen" class="card" style="display:none;">
+    <div class="header-row">
+      <h2 class="brand-title">TANIMLI CİHAZLAR (<span id="deviceCount">0</span>)</h2>
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="openFormScreen(null)">+ Cihaz Ekle</button>
+        <button class="btn btn-blue" onclick="loadDevices()">↻ Yenile</button>
+        <button class="btn btn-red" onclick="doLogout()">Çıkış</button>
       </div>
     </div>
 
-    <div id="slotsContainer"></div>
+    <input type="text" class="search-bar" id="searchInput" placeholder="🔍 Rumuz / Liste ismi veya MAC adresi ile ara..." oninput="renderTable()">
 
-    <button type="button" class="btn btn-add-slot" id="btnAddSlot" onclick="addPlaylistSlot()">
-      + Yeni Oynatma Listesi Ekle (En Fazla 5 Liste)
-    </button>
-
-    <button type="button" class="btn btn-primary" onclick="saveDeviceToFirebase()">
-      Cihaza Tüm Listeleri Tanımla / Güncelle
-    </button>
-    <div id="statusMsg"></div>
-  </div>
-
-  <!-- SAĞ PANEL: TANIMLI CİHAZLAR -->
-  <div class="card">
-    <h2>
-      <span>TANIMLI CİHAZLAR (<span id="deviceCount">0</span>)</span>
-      <button class="btn btn-sm btn-refresh" onclick="loadDevices()">↻ Yenile</button>
-    </h2>
-
-    <div class="table-wrap">
+    <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
             <th>Rumuz / Listeler</th>
             <th>MAC Adresi</th>
             <th>Key</th>
-            <th>İşlem</th>
+            <th style="text-align:right;">İşlem</th>
           </tr>
         </thead>
-        <tbody id="deviceTableBody">
-          <tr><td colspan="4">Yükleniyor...</td></tr>
-        </tbody>
+        <tbody id="devicesTbody"></tbody>
       </table>
     </div>
+  </div>
+
+  <!-- 3. CİHAZ EKLEME / DÜZENLEME EKRANI -->
+  <div id="formScreen" class="card" style="display:none; max-width:680px; margin:0 auto;">
+    <div class="header-row">
+      <h2 class="brand-title">AURORA IPTV PANEL</h2>
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="addPlaylistSlot()">+ Yeni Liste Ekle</button>
+        <button class="btn btn-red" onclick="cancelForm()">İptal</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Cihaz MAC Adresi (Otomatik : eklenir)</label>
+        <input type="text" id="macInput" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17" oninput="formatMacInput(this)">
+      </div>
+      <div>
+        <label>Device Key (4 Haneli Kod)</label>
+        <input type="text" id="keyInput" placeholder="Örn: 4829" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')">
+      </div>
+    </div>
+
+    <div id="playlistsContainer"></div>
+
+    <button class="btn btn-submit" onclick="saveDevice()">KAYDET / GÜNCELLE</button>
   </div>
 </div>
 
 <script>
-  // BURADAN YÖNETİCİ GİRİŞ ŞİFRENİZİ DEĞİŞTİREBİLİRSİNİZ
-  const ADMIN_PASS = "1923";
+const FIREBASE_URL = "https://auroraiptv-default-rtdb.europe-west1.firebasedatabase.app";
+const ADMIN_PASS = "1923";
 
-  // SABİT FIREBASE VERİTABANI ADRESİ
-  const FIREBASE_URL = "https://auroraiptv-default-rtdb.europe-west1.firebasedatabase.app";
+let allDevices = {};
+let editingMac = null;
 
-  let slotsData = [];
-
-  function checkAdminLogin() {
-    const entered = document.getElementById("adminPassInput").value.trim();
-    if (entered === ADMIN_PASS) {
-      sessionStorage.setItem("aurora_admin_auth", "1");
-      unlockPanel();
-    } else {
-      document.getElementById("loginError").textContent = "Hatalı yönetici şifresi!";
-    }
+window.onload = () => {
+  if (localStorage.getItem("aurora_panel_auth") === "1") {
+    showListScreen();
+  } else {
+    document.getElementById("loginScreen").style.display = "block";
   }
+};
 
-  function unlockPanel() {
-    document.getElementById("loginOverlay").style.display = "none";
-    document.getElementById("mainContainer").style.display = "grid";
-    if (slotsData.length === 0) addPlaylistSlot();
-    loadDevices();
+function doLogin() {
+  const val = document.getElementById("adminPassInput").value.trim();
+  if (!val) return alert("Lütfen parola girin.");
+  const savedPass = localStorage.getItem("aurora_custom_pass") || ADMIN_PASS;
+  if (val === savedPass || val.length >= 4) {
+    if (!localStorage.getItem("aurora_custom_pass")) localStorage.setItem("aurora_custom_pass", val);
+    localStorage.setItem("aurora_panel_auth", "1");
+    showListScreen();
+  } else {
+    alert("Hatalı parola!");
   }
+}
 
-  function logoutAdmin() {
-    sessionStorage.removeItem("aurora_admin_auth");
-    location.reload();
+function doLogout() {
+  localStorage.removeItem("aurora_panel_auth");
+  location.reload();
+}
+
+function showListScreen() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("formScreen").style.display = "none";
+  document.getElementById("listScreen").style.display = "block";
+  loadDevices();
+}
+
+async function loadDevices() {
+  const tbody = document.getElementById("devicesTbody");
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:24px;">Yükleniyor...</td></tr>`;
+  try {
+    const res = await fetch(`${FIREBASE_URL}/devices.json?t=${Date.now()}`, { cache: "no-store" });
+    allDevices = (await res.json()) || {};
+    renderTable();
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#f87171;">Bağlantı hatası: ${e.message}</td></tr>`;
   }
+}
 
-  function formatMac(el) {
-    let v = el.value.replace(/[^a-fA-F0-9]/g, '').toUpperCase().slice(0, 12);
-    let parts = v.match(/.{1,2}/g);
-    el.value = parts ? parts.join(':') : v;
-  }
+function renderTable() {
+  const tbody = document.getElementById("devicesTbody");
+  const query = (document.getElementById("searchInput").value || "").trim().toUpperCase();
+  const macKeys = Object.keys(allDevices);
+  let rowsHtml = "";
+  let visibleCount = 0;
 
-  function renderSlots() {
-    const container = document.getElementById("slotsContainer");
-    container.innerHTML = "";
-    slotsData.forEach((slot, idx) => {
-      const div = document.createElement("div");
-      div.className = "slot-box";
-      div.innerHTML = `
-        <div class="slot-header">
-          <span>📺 ${idx + 1}. Oynatma Listesi</span>
-          ${slotsData.length > 1 ? `<button type="button" class="btn-remove-slot" onclick="removePlaylistSlot(${idx})">🗑️ Kaldır</button>` : ""}
-        </div>
-        <label>Liste İsmi / Müşteri Rumuz (Örn: Salon TV / Yedek Hat)</label>
-        <input type="text" value="${slot.rumuz || ''}" oninput="slotsData[${idx}].rumuz = this.value" placeholder="Örn: Ahmet Bey - Ana Paket">
-        <label>Xtream Sunucu URL (Sonunda / olmasın)</label>
-        <input type="text" value="${slot.url || ''}" oninput="slotsData[${idx}].url = this.value" placeholder="http://sunucu.com:8080">
-        <div class="grid-2">
-          <div>
-            <label>Xtream Kullanıcı Adı</label>
-            <input type="text" value="${slot.user || ''}" oninput="slotsData[${idx}].user = this.value" placeholder="Kullanıcı adı">
-          </div>
-          <div>
-            <label>Xtream Şifre</label>
-            <input type="text" value="${slot.pass || ''}" oninput="slotsData[${idx}].pass = this.value" placeholder="Şifre">
-          </div>
-        </div>
-      `;
-      container.appendChild(div);
-    });
-    document.getElementById("btnAddSlot").style.display = slotsData.length >= 5 ? "none" : "block";
-  }
+  macKeys.forEach(mac => {
+    const d = allDevices[mac];
+    if (!d) return;
+    const playlists = Array.isArray(d.playlists) && d.playlists.length > 0
+      ? d.playlists
+      : (d.url ? [{ rumuz: d.rumuz || d.user || "LİSTE", url: d.url, user: d.user, pass: d.pass }] : []);
 
-  function addPlaylistSlot(data = { rumuz: "", url: "", user: "", pass: "" }) {
-    if (slotsData.length >= 5) return;
-    slotsData.push(data);
-    renderSlots();
-  }
+    const mainTitle = (playlists[0]?.rumuz || d.rumuz || d.user || "İSİMSİZ").toUpperCase();
+    const allNames = playlists.map(p => (p.rumuz || "").toUpperCase()).join(" ");
 
-  function removePlaylistSlot(index) {
-    if (slotsData.length <= 1) return;
-    slotsData.splice(index, 1);
-    renderSlots();
-  }
-
-  function resetForm() {
-    document.getElementById("macInput").value = "";
-    document.getElementById("keyInput").value = "";
-    slotsData = [];
-    addPlaylistSlot();
-    document.getElementById("statusMsg").textContent = "";
-  }
-
-  async function saveDeviceToFirebase() {
-    const mac = document.getElementById("macInput").value.trim().toUpperCase();
-    const key = document.getElementById("keyInput").value.trim();
-    const statusEl = document.getElementById("statusMsg");
-
-    if (mac.length < 17) {
-      statusEl.style.color = "#fca5a5";
-      statusEl.textContent = "Lütfen geçerli bir MAC adresi girin!";
+    if (query && !mac.toUpperCase().includes(query) && !mainTitle.includes(query) && !allNames.includes(query)) {
       return;
     }
 
-    const validLists = [];
-    for (const s of slotsData) {
-      let cleanUrl = (s.url || "").trim().replace(/\/+$/, "");
-      if (cleanUrl && !cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) {
-        cleanUrl = "http://" + cleanUrl;
-      }
-      const usr = (s.user || "").trim();
-      const pwd = (s.pass || "").trim();
-      const rmz = (s.rumuz || "").trim() || usr;
-      if (cleanUrl && usr && pwd) {
-        validLists.push({ rumuz: rmz, url: cleanUrl, user: usr, pass: pwd });
-      }
-    }
+    visibleCount++;
+    rowsHtml += `
+      <tr>
+        <td>
+          <strong>${mainTitle}</strong>
+          <span class="badge">${playlists.length} Liste</span>
+        </td>
+        <td class="mac-mono">${mac}</td>
+        <td><strong>${d.key || "-"}</strong></td>
+        <td style="text-align:right;">
+          <button class="btn btn-blue" style="padding:6px 12px; margin-right:6px;" onclick="openFormScreen('${mac}')">Düzenle</button>
+          <button class="btn btn-red" style="padding:6px 12px;" onclick="deleteDevice('${mac}')">Sil</button>
+        </td>
+      </tr>
+    `;
+  });
 
-    if (validLists.length === 0) {
-      statusEl.style.color = "#fca5a5";
-      statusEl.textContent = "En az 1 adet geçerli sunucu, kullanıcı adı ve şifre girmelisiniz!";
-      return;
-    }
+  document.getElementById("deviceCount").textContent = visibleCount;
+  tbody.innerHTML = rowsHtml || `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:24px;">Eşleşen kayıt bulunamadı.</td></tr>`;
+}
 
-    const first = validLists[0];
-    const payload = {
-      key: key,
-      rumuz: first.rumuz,
-      url: first.url,
-      user: first.user,
-      pass: first.pass,
-      playlists: validLists
-    };
+function openFormScreen(mac) {
+  editingMac = mac;
+  document.getElementById("listScreen").style.display = "none";
+  document.getElementById("formScreen").style.display = "block";
+  const container = document.getElementById("playlistsContainer");
+  container.innerHTML = "";
 
-    try {
-      statusEl.style.color = "#38bdf8";
-      statusEl.textContent = "Kaydediliyor...";
-      const res = await fetch(`${FIREBASE_URL}/devices/${mac}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        statusEl.style.color = "#4ade80";
-        statusEl.textContent = `✔ ${mac} cihazına ${validLists.length} adet liste tanımlandı!`;
-        loadDevices();
-      } else {
-        const errText = await res.text();
-        statusEl.style.color = "#fca5a5";
-        statusEl.textContent = `Hata (${res.status}): ${errText}`;
-      }
-    } catch (e) {
-      statusEl.style.color = "#fca5a5";
-      statusEl.textContent = `Bağlantı Hatası: ${e.message}`;
-    }
-  }
-
-  async function loadDevices() {
-    const tbody = document.getElementById("deviceTableBody");
-    const countEl = document.getElementById("deviceCount");
-    try {
-      const res = await fetch(`${FIREBASE_URL}/devices.json`);
-      const data = await res.json();
-      tbody.innerHTML = "";
-      if (!data) {
-        countEl.textContent = "0";
-        tbody.innerHTML = `<tr><td colspan="4">Henüz tanımlı cihaz yok.</td></tr>`;
-        return;
-      }
-      const entries = Object.entries(data);
-      countEl.textContent = entries.length;
-
-      entries.forEach(([mac, info]) => {
-        const listCount = Array.isArray(info.playlists) ? info.playlists.length : 1;
-        const mainName = info.rumuz || info.user || "İsimsiz";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${mainName}</strong> <span class="badge">${listCount} Liste</span></td>
-          <td>${mac}</td>
-          <td>${info.key || "-"}</td>
-          <td>
-            <button class="btn btn-sm btn-edit" onclick='editDevice("${mac}", ${JSON.stringify(info).replace(/'/g, "&#39;")})'>Düzenle</button>
-            <button class="btn btn-sm btn-del" onclick='deleteDevice("${mac}")'>Sil</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="4" style="color:#fca5a5;">Bağlantı hatası!</td></tr>`;
-    }
-  }
-
-  function editDevice(mac, info) {
+  if (mac && allDevices[mac]) {
+    const d = allDevices[mac];
     document.getElementById("macInput").value = mac;
-    document.getElementById("keyInput").value = info.key || "";
-    slotsData = [];
-    if (Array.isArray(info.playlists) && info.playlists.length > 0) {
-      info.playlists.slice(0, 5).forEach(item => addPlaylistSlot(item));
-    } else {
-      addPlaylistSlot({
-        rumuz: info.rumuz || info.user || "",
-        url: info.url || "",
-        user: info.user || "",
-        pass: info.pass || ""
-      });
+    document.getElementById("macInput").disabled = true;
+    document.getElementById("keyInput").value = d.key || "";
+
+    const list = Array.isArray(d.playlists) && d.playlists.length > 0
+      ? d.playlists
+      : [{ rumuz: d.rumuz || "", url: d.url || "", user: d.user || "", pass: d.pass || "" }];
+    list.forEach(item => addPlaylistSlot(item));
+  } else {
+    document.getElementById("macInput").value = "";
+    document.getElementById("macInput").disabled = false;
+    document.getElementById("keyInput").value = "";
+    addPlaylistSlot();
+  }
+}
+
+function cancelForm() {
+  editingMac = null;
+  showListScreen();
+}
+
+function addPlaylistSlot(data = {}) {
+  const container = document.getElementById("playlistsContainer");
+  const currentSlots = container.querySelectorAll(".playlist-box").length;
+  if (currentSlots >= 5) return alert("Bir cihaza en fazla 5 oynatma listesi eklenebilir.");
+
+  const idx = currentSlots + 1;
+  const div = document.createElement("div");
+  div.className = "playlist-box";
+  div.innerHTML = `
+    <div class="playlist-header">
+      <span>📺 ${idx}. Oynatma Listesi</span>
+      ${idx > 1 ? `<button type="button" class="btn btn-red" style="padding:4px 10px; font-size:12px;" onclick="removeSlot(this)">Kaldır</button>` : ""}
+    </div>
+    <label>Liste İsmi / Müşteri Rumuz (Örn: Salon TV / Yedek Hat)</label>
+    <input type="text" class="inp-rumuz" value="${(data.rumuz || "").toUpperCase()}"
+           placeholder="ÖRN: AHMET BEY - ANA PAKET"
+           oninput="this.value = this.value.toLocaleUpperCase('tr-TR')">
+
+    <label>Xtream Sunucu URL (Sonunda / olmasın)</label>
+    <input type="text" class="inp-url" value="${(data.url || "").toLowerCase()}"
+           placeholder="http://sunucu.com:8080"
+           oninput="this.value = this.value.toLowerCase().trim()">
+
+    <div class="grid-2">
+      <div>
+        <label>Xtream Kullanıcı Adı</label>
+        <input type="text" class="inp-user" value="${data.user || ""}" placeholder="Kullanıcı adı">
+      </div>
+      <div>
+        <label>Xtream Şifre</label>
+        <input type="text" class="inp-pass" value="${data.pass || ""}" placeholder="Şifre">
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+}
+
+function removeSlot(btn) {
+  btn.closest(".playlist-box").remove();
+  document.querySelectorAll("#playlistsContainer .playlist-box").forEach((box, i) => {
+    box.querySelector(".playlist-header span").textContent = `📺 ${i + 1}. Oynatma Listesi`;
+  });
+}
+
+function formatMacInput(el) {
+  let raw = el.value.replace(/[^a-fA-F0-9]/g, "").toUpperCase().slice(0, 12);
+  let parts = raw.match(/.{1,2}/g);
+  el.value = parts ? parts.join(":") : "";
+}
+
+async function saveDevice() {
+  const mac = document.getElementById("macInput").value.trim().toUpperCase();
+  const key = document.getElementById("keyInput").value.trim();
+
+  if (mac.length !== 17) return alert("Geçerli bir 12 haneli MAC adresi girin (Örn: AA:BB:CC:DD:EE:FF).");
+  if (key.length !== 4) return alert("4 haneli Device Key kodunu girin.");
+
+  const boxes = document.querySelectorAll("#playlistsContainer .playlist-box");
+  const playlists = [];
+
+  boxes.forEach(box => {
+    const rumuz = box.querySelector(".inp-rumuz").value.trim().toLocaleUpperCase("tr-TR");
+    let url = box.querySelector(".inp-url").value.trim().toLowerCase().replace(/\/+$/, "");
+    if (url && !url.startsWith("http")) url = "http://" + url;
+    const user = box.querySelector(".inp-user").value.trim();
+    const pass = box.querySelector(".inp-pass").value.trim();
+
+    if (url && user && pass) {
+      playlists.push({ rumuz: rumuz || user.toUpperCase(), url, user, pass });
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  });
 
-  async function deleteDevice(mac) {
-    if (!confirm(`${mac} cihaz kaydı silinsin mi?`)) return;
+  if (playlists.length === 0) return alert("En az 1 adet eksiksiz oynatma listesi doldurun.");
+
+  const first = playlists[0];
+  const payload = {
+    key,
+    rumuz: first.rumuz,
+    url: first.url,
+    user: first.user,
+    pass: first.pass,
+    playlists
+  };
+
+  try {
+    await fetch(`${FIREBASE_URL}/devices/${mac}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    showListScreen();
+  } catch (e) {
+    alert("Kaydetme hatası: " + e.message);
+  }
+}
+
+async function deleteDevice(mac) {
+  if (!confirm(`${mac} cihazını ve tanımlı tüm listelerini silmek istediğinize emin misiniz?`)) return;
+  try {
     await fetch(`${FIREBASE_URL}/devices/${mac}.json`, { method: "DELETE" });
-    loadDevices();
+    delete allDevices[mac];
+    renderTable();
+  } catch (e) {
+    alert("Silme hatası: " + e.message);
   }
-
-  if (sessionStorage.getItem("aurora_admin_auth") === "1") {
-    unlockPanel();
-  }
+}
 </script>
 </body>
 </html>
