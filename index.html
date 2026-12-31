@@ -5,376 +5,1048 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aurora IPTV - Yönetim Paneli</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  body {
-    margin: 0; padding: 24px; min-height: 100vh;
-    background: radial-gradient(circle at top, #0c1f3d 0%, #050b16 100%);
-    color: #f8fafc; display: flex; justify-content: center; align-items: flex-start;
+  :root {
+    --bg: #060d1c;
+    --card: #0c1a33;
+    --card2: #102344;
+    --border: rgba(56, 189, 248, 0.25);
+    --accent: #0284c7;
+    --cyan: #38bdf8;
+    --gold: #facc15;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
   }
-  .container { width: 100%; max-width: 1120px; }
-  .card {
-    background: rgba(11, 22, 42, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.3);
-    border-radius: 20px; padding: 26px 30px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: radial-gradient(circle at top, #0f2547 0%, #050a14 100%); color: var(--text); min-height: 100vh; padding: 20px; }
+  .container { max-width: 1180px; margin: 0 auto; }
+
+  /* Login */
+  .login-box { max-width: 400px; margin: 12vh auto; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 34px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .login-box h2 { color: var(--cyan); margin-bottom: 8px; letter-spacing: 1px; }
+  .login-box p { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+
+  /* Inputs & Buttons */
+  input, select, textarea {
+    width: 100%; background: #071124; border: 1px solid var(--border); color: var(--text);
+    padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; transition: 0.2s;
   }
-  .header-row {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding-bottom: 16px;
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.15); }
+  button {
+    cursor: pointer; border: none; border-radius: 12px; padding: 11px 18px; font-weight: 600;
+    font-size: 13px; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   }
-  .brand-title { font-size: 22px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; margin: 0; }
-  .btn-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .btn {
-    border: 1.5px solid rgba(125, 211, 252, 0.35); border-radius: 10px;
-    padding: 9px 16px; font-size: 13.5px; font-weight: 700; color: #fff;
-    background: #13284c; cursor: pointer; transition: 0.15s;
+  button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+  .btn-gold { background: linear-gradient(135deg, #eab308, #ca8a04); color: #090d16; }
+  .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+  .btn-red { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; }
+  .btn-cyan { background: linear-gradient(135deg, #0891b2, #0e7490); color: #fff; }
+  .btn-ghost { background: rgba(30, 41, 59, 0.8); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.2); }
+  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+
+  /* Header */
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 24px; margin-bottom: 18px;
   }
-  .btn:hover { transform: translateY(-1px); border-color: #facc15; }
-  .btn-green { background: #15803d; border-color: #22c55e; }
-  .btn-green:hover { background: #166534; }
-  .btn-blue { background: #0284c7; border-color: #38bdf8; }
-  .btn-blue:hover { background: #0369a1; }
-  .btn-red { background: #991b1b; border-color: #ef4444; }
-  .btn-red:hover { background: #7f1d1d; }
-  .btn-submit {
-    width: 100%; padding: 14px; font-size: 15px; border-radius: 12px; margin-top: 10px;
-    background: linear-gradient(90deg, #0284c7, #2563eb); border: none;
+  .topbar h1 { font-size: 20px; color: var(--cyan); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .stats-pill { background: rgba(56, 189, 248, 0.12); color: var(--cyan); padding: 4px 12px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* Filter Bar */
+  .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 768px) { .filter-bar { grid-template-columns: 1fr; } }
+
+  /* Customer Cards */
+  .customer-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    margin-bottom: 14px; overflow: hidden; transition: 0.2s;
   }
-  label { display: block; font-size: 12.5px; font-weight: 700; color: #93c5fd; margin-bottom: 6px; }
-  input {
-    width: 100%; padding: 11px 14px; border-radius: 10px;
-    border: 1.5px solid rgba(56, 189, 248, 0.3); background: #081224;
-    color: #fff; font-size: 14px; outline: none; margin-bottom: 14px;
+  .customer-card.passive { border-color: rgba(239, 68, 68, 0.45); opacity: 0.88; }
+  .customer-header {
+    padding: 16px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; cursor: pointer; background: rgba(16, 35, 68, 0.55);
   }
-  input:focus { border-color: #38bdf8; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .playlist-box {
-    background: rgba(7, 15, 30, 0.85); border: 1.5px solid rgba(56, 189, 248, 0.25);
-    border-radius: 14px; padding: 18px; margin-bottom: 16px; position: relative;
+  .customer-header:hover { background: rgba(16, 35, 68, 0.9); }
+  .cust-info { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .cust-name { font-size: 17px; font-weight: 700; color: #fff; }
+  .badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+  .badge-server { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+  .badge-online { background: rgba(34, 197, 94, 0.15); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+  .badge-offline { background: rgba(148, 163, 184, 0.12); color: var(--muted); }
+  .badge-passive { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+  .cust-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  /* Device Slots inside Customer */
+  .device-list { padding: 14px 22px 20px; border-top: 1px solid var(--border); display: none; background: rgba(6, 13, 28, 0.45); }
+  .device-list.open { display: block; }
+  .device-slot {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card2); border: 1px solid rgba(56, 189, 248, 0.18); border-radius: 13px;
+    padding: 13px 16px; margin-bottom: 10px;
   }
-  .playlist-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px; color: #facc15; font-weight: 700; font-size: 14px;
+  .device-slot.empty { background: rgba(12, 26, 51, 0.4); border-style: dashed; }
+  .dev-left { display: flex; flex-direction: column; gap: 4px; }
+  .dev-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.off { background: #64748b; }
+  .dev-meta { font-size: 12px; color: var(--muted); font-family: monospace; }
+  .dev-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Server Manager List */
+  .server-row {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--card2); border: 1px solid rgba(56, 189, 248, 0.2);
+    padding: 12px 14px; border-radius: 12px; margin-bottom: 8px;
   }
-  .search-bar {
-    width: 100%; padding: 12px 16px; border-radius: 12px; font-size: 14px;
-    background: #081224; border: 1.5px solid rgba(56, 189, 248, 0.35); color: #fff;
-    margin-bottom: 18px;
+  .server-row-left { display: flex; flex-direction: column; gap: 3px; }
+  .server-row-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .server-row-url { font-size: 12px; color: var(--muted); font-family: monospace; }
+  .server-count-tag { background: rgba(250, 204, 21, 0.15); color: var(--gold); padding: 2px 8px; border-radius: 6px; font-size: 11px; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 15, 0.82); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
   }
-  table { width: 100%; border-collapse: collapse; }
-  th {
-    text-align: left; font-size: 13px; color: #38bdf8;
-    padding: 12px 10px; border-bottom: 1.5px solid rgba(56, 189, 248, 0.25);
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--cyan); border-radius: 20px;
+    width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 26px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.8);
   }
-  td {
-    padding: 13px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 14px; vertical-align: middle;
+  .modal h3 { color: var(--gold); margin-bottom: 16px; font-size: 18px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; color: var(--cyan); margin-bottom: 6px; font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .inline-row { display: flex; gap: 8px; align-items: center; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; background: #0f172a; border: 1px solid var(--gold);
+    color: #fff; padding: 13px 20px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6); display: none; z-index: 1200;
   }
-  tr:hover td { background: rgba(56, 189, 248, 0.06); }
-  .badge {
-    background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4);
-    padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-left: 8px;
-  }
-  .mac-mono { font-family: Consolas, monospace; letter-spacing: 0.5px; color: #e2e8f0; }
-  #loginScreen { max-width: 420px; margin: 80px auto; }
-  @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <!-- 1. GİRİŞ EKRANI -->
-  <div id="loginScreen" class="card" style="display:none;">
-    <h2 class="brand-title" style="text-align:center; margin-bottom:18px;">AURORA IPTV YÖNETİM</h2>
-    <label>Yönetici Parolası</label>
-    <input type="password" id="adminPassInput" placeholder="Parolanızı girin..." onkeydown="if(event.key==='Enter') doLogin()">
-    <button class="btn btn-submit" onclick="doLogin()">Giriş Yap</button>
+<!-- GİRİŞ EKRANI -->
+<div id="loginScreen" class="login-box">
+  <h2>AURORA IPTV YÖNETİM</h2>
+  <p>Müşteri, Server, Cihaz & Canlı Duyuru Merkezi</p>
+  <div class="form-group">
+    <input type="password" id="adminPassInput" placeholder="Yönetici Parolası" onkeydown="if(event.key==='Enter') loginAdmin()">
   </div>
+  <button class="btn-primary" style="width:100%; justify-content:center;" onclick="loginAdmin()">Giriş Yap</button>
+</div>
 
-  <!-- 2. TANIMLI CİHAZLAR LİSTE EKRANI (ANA EKRAN) -->
-  <div id="listScreen" class="card" style="display:none;">
-    <div class="header-row">
-      <h2 class="brand-title">TANIMLI CİHAZLAR (<span id="deviceCount">0</span>)</h2>
-      <div class="btn-group">
-        <button class="btn btn-green" onclick="openFormScreen(null)">+ Cihaz Ekle</button>
-        <button class="btn btn-blue" onclick="loadDevices()">↻ Yenile</button>
-        <button class="btn btn-red" onclick="doLogout()">Çıkış</button>
-      </div>
-    </div>
-
-    <input type="text" class="search-bar" id="searchInput" placeholder="🔍 Rumuz / Liste ismi veya MAC adresi ile ara..." oninput="renderTable()">
-
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>Rumuz / Listeler</th>
-            <th>MAC Adresi</th>
-            <th>Key</th>
-            <th style="text-align:right;">İşlem</th>
-          </tr>
-        </thead>
-        <tbody id="devicesTbody"></tbody>
-      </table>
+<!-- ANA PANEL -->
+<div id="mainPanel" class="container" style="display:none;">
+  <div class="topbar">
+    <h1>
+      AURORA IPTV PANEL
+      <span id="customerCountBadge" class="stats-pill">0 Müşteri</span>
+      <span id="onlineCountBadge" class="stats-pill" style="color:#22c55e;">🟢 0 Online</span>
+    </h1>
+    <div class="actions">
+      <button class="btn-green" onclick="openCustomerModal()">+ Yeni Müşteri Ekle</button>
+      <button class="btn-cyan" onclick="openServerManagerModal()">🌐 Server Yönetimi</button>
+      <button class="btn-gold" onclick="openBroadcastModal()">📢 Grup / Genel Mesaj</button>
+      <button class="btn-ghost" onclick="importLegacyDevices()" title="Eski tekil cihaz kayıtlarını müşteri kartına aktarır">📥 Eski Kayıtları Aktar</button>
+      <button class="btn-primary" onclick="loadAllData()">↻ Yenile</button>
+      <button class="btn-red" onclick="logoutAdmin()">Çıkış</button>
     </div>
   </div>
 
-  <!-- 3. CİHAZ EKLEME / DÜZENLEME EKRANI -->
-  <div id="formScreen" class="card" style="display:none; max-width:680px; margin:0 auto;">
-    <div class="header-row">
-      <h2 class="brand-title">AURORA IPTV PANEL</h2>
-      <div class="btn-group">
-        <button class="btn btn-green" onclick="addPlaylistSlot()">+ Yeni Liste Ekle</button>
-        <button class="btn btn-red" onclick="cancelForm()">İptal</button>
+  <!-- ARAMA & SUNUCU FİLTRESİ -->
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Müşteri adı, cihaz ismi veya MAC adresi ara..." oninput="renderCustomers()">
+    <select id="serverFilterSelect" onchange="renderCustomers()">
+      <option value="">🌐 Tüm Sunucular</option>
+    </select>
+    <select id="statusFilterSelect" onchange="renderCustomers()">
+      <option value="">📊 Tüm Durumlar</option>
+      <option value="online">🟢 Sadece Online Olanlar</option>
+      <option value="active">✅ Aktif Müşteriler</option>
+      <option value="passive">⛔ Pasif / Kilitli Müşteriler</option>
+    </select>
+  </div>
+
+  <div id="customersContainer"></div>
+</div>
+
+<!-- MODAL 1: MÜŞTERİ EKLE / DÜZENLE (COMBOBOX SERVER SEÇİMLİ) -->
+<div id="customerModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="customerModalTitle">Yeni Müşteri Kaydı</h3>
+    <input type="hidden" id="editCustomerId">
+    <div class="form-group">
+      <label>Müşteri Adı / Kodu (Örn: 052 ALİ ZÜNBÜL)</label>
+      <input type="text" id="custNameInput" placeholder="Müşteri adı veya rumuzu">
+    </div>
+    <div class="form-group">
+      <label>Bağlı Olduğu Server Seçin (Seçilen serverın URL'si cihazlara otomatik atanır)</label>
+      <div class="inline-row">
+        <select id="custServerSelect"></select>
+        <button type="button" class="btn-cyan" onclick="quickAddServerFromCustomer()">+ Yeni Server</button>
       </div>
     </div>
-
-    <div class="grid-2">
-      <div>
-        <label>Cihaz MAC Adresi (Otomatik : eklenir)</label>
-        <input type="text" id="macInput" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17" oninput="formatMacInput(this)">
-      </div>
-      <div>
-        <label>Device Key (4 Haneli Kod)</label>
-        <input type="text" id="keyInput" placeholder="Örn: 4829" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')">
-      </div>
+    <div class="form-group">
+      <label>Müşteri Notu (İsteğe bağlı)</label>
+      <input type="text" id="custNoteInput" placeholder="Örn: Yıllık paket, 4 cihaz tanımlı">
     </div>
-
-    <div id="playlistsContainer"></div>
-
-    <button class="btn btn-submit" onclick="saveDevice()">KAYDET / GÜNCELLE</button>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('customerModal')">İptal</button>
+      <button class="btn-primary" onclick="saveCustomer()">Kaydet</button>
+    </div>
   </div>
 </div>
 
+<!-- MODAL 2: SERVER YÖNETİMİ (AD + URL EKLEME / DÜZENLEME / SİLME) -->
+<div id="serverManagerModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>🌐 Server Yönetimi (İsim & Otomatik URL Tanımlama)</h3>
+    <input type="hidden" id="editServerId">
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Server İsmi</label>
+        <input type="text" id="newServerNameInput" placeholder="Örn: GOLD IPTV">
+      </div>
+      <div class="form-group">
+        <label>Server Sunucu URL (http://...)</label>
+        <input type="text" id="newServerUrlInput" placeholder="http://sunucu.com:8080" onkeydown="if(event.key==='Enter') saveServerItem()">
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:14px;">
+      <button type="button" class="btn-ghost btn-sm" id="btnCancelEditServer" style="display:none;" onclick="resetServerForm()">Vazgeç</button>
+      <button type="button" class="btn-green" id="btnSaveServer" onclick="saveServerItem()">+ Server Ekle</button>
+    </div>
+
+    <div style="border-top:1px solid var(--border); padding-top:12px;">
+      <label style="display:block; font-size:12px; color:var(--cyan); margin-bottom:10px; font-weight:600;">Kayıtlı Serverlar Listesi (URL değiştirirseniz bağlı tüm cihazlar otomatik güncellenir)</label>
+      <div id="serverManagerList"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeModal('serverManagerModal')">Tamam / Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: CİHAZ SLOTU EKLE / DÜZENLE (5 SLOTTAN BİRİ) -->
+<div id="deviceModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="deviceModalTitle">Cihaz Tanımla</h3>
+    <input type="hidden" id="devCustId">
+    <input type="hidden" id="devSlotIndex">
+
+    <div class="form-group">
+      <label>Cihaz İsmi (Örn: Salon TV, Mutfak Box, Telefon)</label>
+      <input type="text" id="devNameInput" placeholder="Cihaz adı">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Cihaz MAC Adresi (Otomatik : eklenir)</label>
+        <input type="text" id="devMacInput" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" oninput="formatMacInput(this)">
+      </div>
+      <div class="form-group">
+        <label>Device Key (4 Haneli Kod)</label>
+        <input type="text" id="devKeyInput" maxlength="4" placeholder="1234">
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border); margin:12px 0; padding-top:12px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="color:var(--gold); font-size:13px; font-weight:700;">📺 Oynatma Listesi (Kullanıcı Bilgileri)</span>
+      <button type="button" class="btn-ghost btn-sm" id="btnCopyFromSlot1" onclick="copyFromFirstSlot()">📋 1. Cihazdan Kopyala</button>
+    </div>
+
+    <div class="form-group">
+      <label>Sunucu URL (Seçili serverdan otomatik gelir)</label>
+      <input type="text" id="devUrlInput" placeholder="http://sunucu.com:8080">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="devUserInput" placeholder="Kullanıcı adı">
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="text" id="devPassInput" placeholder="Şifre">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Liste Rumuzu (Boş bırakılırsa server/müşteri adı kullanılır)</label>
+      <input type="text" id="devListLabelInput" placeholder="Örn: Ana Paket">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('deviceModal')">İptal</button>
+      <button class="btn-primary" onclick="saveDeviceSlot()">Cihazı Kaydet & Senkronize Et</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: CANLI MESAJ / GRUP DUYURUSU GÖNDER -->
+<div id="messageModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="messageModalTitle">💬 Canlı Mesaj / Duyuru Gönder</h3>
+    <input type="hidden" id="msgTargetType">
+    <input type="hidden" id="msgTargetId">
+
+    <div class="form-group" id="msgServerGroup" style="display:none;">
+      <label>Hedef Sunucu Seçin</label>
+      <select id="msgServerSelect"></select>
+    </div>
+
+    <div class="form-group">
+      <label>Mesaj Başlığı</label>
+      <input type="text" id="msgTitleInput" value="📢 Bilgilendirme">
+    </div>
+    <div class="form-group">
+      <label>Mesaj İçeriği (Müşterinin ekranında canlı pencere olarak açılır)</label>
+      <textarea id="msgBodyInput" rows="4" placeholder="Müşteriye iletmek istediğiniz mesajı yazın..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-red" id="btnClearAnnouncement" onclick="clearRemoteMessage()" style="margin-right:auto;">🗑️ Yayındaki Duyuruyu Kaldır</button>
+      <button class="btn-ghost" onclick="closeModal('messageModal')">İptal</button>
+      <button class="btn-gold" onclick="sendRemoteMessage()">🚀 Canlı Gönder</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
 <script>
-const FIREBASE_URL = "https://auroraiptv-default-rtdb.europe-west1.firebasedatabase.app";
+const DB_URL = "https://auroraiptv-default-rtdb.europe-west1.firebasedatabase.app";
 const ADMIN_PASS = "1923";
 
-let allDevices = {};
-let editingMac = null;
+let customersData = {};
+let devicesData = {};
+let serversData = {}; // { srv_id: { name: "GOLD IPTV", url: "http://gold.com:8080" } }
+let expandedCustomers = new Set();
 
-window.onload = () => {
-  if (localStorage.getItem("aurora_panel_auth") === "1") {
-    showListScreen();
-  } else {
-    document.getElementById("loginScreen").style.display = "block";
-  }
-};
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = "none", 3200);
+}
 
-function doLogin() {
-  const val = document.getElementById("adminPassInput").value.trim();
-  if (!val) return alert("Lütfen parola girin.");
-  const savedPass = localStorage.getItem("aurora_custom_pass") || ADMIN_PASS;
-  if (val === savedPass || val.length >= 4) {
-    if (!localStorage.getItem("aurora_custom_pass")) localStorage.setItem("aurora_custom_pass", val);
-    localStorage.setItem("aurora_panel_auth", "1");
-    showListScreen();
+function normalizeUrl(raw) {
+  let u = (raw || "").trim().replace(/\/+$/, "");
+  if (u && !u.startsWith("http://") && !u.startsWith("https://")) u = "http://" + u;
+  return u;
+}
+
+function loginAdmin() {
+  const pass = document.getElementById("adminPassInput").value.trim();
+  if (pass === ADMIN_PASS || sessionStorage.getItem("aurora_auth") === "1") {
+    sessionStorage.setItem("aurora_auth", "1");
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("mainPanel").style.display = "block";
+    loadAllData();
   } else {
-    alert("Hatalı parola!");
+    showToast("⚠️ Hatalı yönetici parolası!");
   }
 }
 
-function doLogout() {
-  localStorage.removeItem("aurora_panel_auth");
+function logoutAdmin() {
+  sessionStorage.removeItem("aurora_auth");
   location.reload();
 }
 
-function showListScreen() {
-  document.getElementById("loginScreen").style.display = "none";
-  document.getElementById("formScreen").style.display = "none";
-  document.getElementById("listScreen").style.display = "block";
-  loadDevices();
-}
-
-async function loadDevices() {
-  const tbody = document.getElementById("devicesTbody");
-  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:24px;">Yükleniyor...</td></tr>`;
-  try {
-    const res = await fetch(`${FIREBASE_URL}/devices.json?t=${Date.now()}`, { cache: "no-store" });
-    allDevices = (await res.json()) || {};
-    renderTable();
-  } catch (e) {
-    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#f87171;">Bağlantı hatası: ${e.message}</td></tr>`;
+window.onload = () => {
+  if (sessionStorage.getItem("aurora_auth") === "1") {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("mainPanel").style.display = "block";
+    loadAllData();
   }
-}
-
-function renderTable() {
-  const tbody = document.getElementById("devicesTbody");
-  const query = (document.getElementById("searchInput").value || "").trim().toUpperCase();
-  const macKeys = Object.keys(allDevices);
-  let rowsHtml = "";
-  let visibleCount = 0;
-
-  macKeys.forEach(mac => {
-    const d = allDevices[mac];
-    if (!d) return;
-    const playlists = Array.isArray(d.playlists) && d.playlists.length > 0
-      ? d.playlists
-      : (d.url ? [{ rumuz: d.rumuz || d.user || "LİSTE", url: d.url, user: d.user, pass: d.pass }] : []);
-
-    const mainTitle = (playlists[0]?.rumuz || d.rumuz || d.user || "İSİMSİZ").toUpperCase();
-    const allNames = playlists.map(p => (p.rumuz || "").toUpperCase()).join(" ");
-
-    if (query && !mac.toUpperCase().includes(query) && !mainTitle.includes(query) && !allNames.includes(query)) {
-      return;
-    }
-
-    visibleCount++;
-    rowsHtml += `
-      <tr>
-        <td>
-          <strong>${mainTitle}</strong>
-          <span class="badge">${playlists.length} Liste</span>
-        </td>
-        <td class="mac-mono">${mac}</td>
-        <td><strong>${d.key || "-"}</strong></td>
-        <td style="text-align:right;">
-          <button class="btn btn-blue" style="padding:6px 12px; margin-right:6px;" onclick="openFormScreen('${mac}')">Düzenle</button>
-          <button class="btn btn-red" style="padding:6px 12px;" onclick="deleteDevice('${mac}')">Sil</button>
-        </td>
-      </tr>
-    `;
-  });
-
-  document.getElementById("deviceCount").textContent = visibleCount;
-  tbody.innerHTML = rowsHtml || `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:24px;">Eşleşen kayıt bulunamadı.</td></tr>`;
-}
-
-function openFormScreen(mac) {
-  editingMac = mac;
-  document.getElementById("listScreen").style.display = "none";
-  document.getElementById("formScreen").style.display = "block";
-  const container = document.getElementById("playlistsContainer");
-  container.innerHTML = "";
-
-  if (mac && allDevices[mac]) {
-    const d = allDevices[mac];
-    document.getElementById("macInput").value = mac;
-    document.getElementById("macInput").disabled = true;
-    document.getElementById("keyInput").value = d.key || "";
-
-    const list = Array.isArray(d.playlists) && d.playlists.length > 0
-      ? d.playlists
-      : [{ rumuz: d.rumuz || "", url: d.url || "", user: d.user || "", pass: d.pass || "" }];
-    list.forEach(item => addPlaylistSlot(item));
-  } else {
-    document.getElementById("macInput").value = "";
-    document.getElementById("macInput").disabled = false;
-    document.getElementById("keyInput").value = "";
-    addPlaylistSlot();
-  }
-}
-
-function cancelForm() {
-  editingMac = null;
-  showListScreen();
-}
-
-function addPlaylistSlot(data = {}) {
-  const container = document.getElementById("playlistsContainer");
-  const currentSlots = container.querySelectorAll(".playlist-box").length;
-  if (currentSlots >= 5) return alert("Bir cihaza en fazla 5 oynatma listesi eklenebilir.");
-
-  const idx = currentSlots + 1;
-  const div = document.createElement("div");
-  div.className = "playlist-box";
-  div.innerHTML = `
-    <div class="playlist-header">
-      <span>📺 ${idx}. Oynatma Listesi</span>
-      ${idx > 1 ? `<button type="button" class="btn btn-red" style="padding:4px 10px; font-size:12px;" onclick="removeSlot(this)">Kaldır</button>` : ""}
-    </div>
-    <label>Liste İsmi / Müşteri Rumuz (Örn: Salon TV / Yedek Hat)</label>
-    <input type="text" class="inp-rumuz" value="${(data.rumuz || "").toUpperCase()}"
-           placeholder="ÖRN: AHMET BEY - ANA PAKET"
-           oninput="this.value = this.value.toLocaleUpperCase('tr-TR')">
-
-    <label>Xtream Sunucu URL (Sonunda / olmasın)</label>
-    <input type="text" class="inp-url" value="${(data.url || "").toLowerCase()}"
-           placeholder="http://sunucu.com:8080"
-           oninput="this.value = this.value.toLowerCase().trim()">
-
-    <div class="grid-2">
-      <div>
-        <label>Xtream Kullanıcı Adı</label>
-        <input type="text" class="inp-user" value="${data.user || ""}" placeholder="Kullanıcı adı">
-      </div>
-      <div>
-        <label>Xtream Şifre</label>
-        <input type="text" class="inp-pass" value="${data.pass || ""}" placeholder="Şifre">
-      </div>
-    </div>
-  `;
-  container.appendChild(div);
-}
-
-function removeSlot(btn) {
-  btn.closest(".playlist-box").remove();
-  document.querySelectorAll("#playlistsContainer .playlist-box").forEach((box, i) => {
-    box.querySelector(".playlist-header span").textContent = `📺 ${i + 1}. Oynatma Listesi`;
-  });
-}
+};
 
 function formatMacInput(el) {
-  let raw = el.value.replace(/[^a-fA-F0-9]/g, "").toUpperCase().slice(0, 12);
-  let parts = raw.match(/.{1,2}/g);
+  let clean = el.value.replace(/[^a-fA-F0-9]/g, "").toUpperCase().slice(0, 12);
+  let parts = clean.match(/.{1,2}/g);
   el.value = parts ? parts.join(":") : "";
 }
 
-async function saveDevice() {
-  const mac = document.getElementById("macInput").value.trim().toUpperCase();
-  const key = document.getElementById("keyInput").value.trim();
+function isDeviceOnline(devObj) {
+  if (!devObj) return false;
+  const lastSeen = Number(devObj.last_seen || 0);
+  if (lastSeen > 0 && (Date.now() - lastSeen) < 180000) return true;
+  return devObj.online === true && lastSeen === 0;
+}
 
-  if (mac.length !== 17) return alert("Geçerli bir 12 haneli MAC adresi girin (Örn: AA:BB:CC:DD:EE:FF).");
-  if (key.length !== 4) return alert("4 haneli Device Key kodunu girin.");
+function formatLastSeen(ts) {
+  if (!ts) return "Henüz bağlanmadı";
+  const diffMin = Math.floor((Date.now() - Number(ts)) / 60000);
+  if (diffMin < 3) return "Şu an çevrimiçi";
+  if (diffMin < 60) return `${diffMin} dk önce aktifti`;
+  const d = new Date(Number(ts));
+  return d.toLocaleDateString("tr-TR") + " " + d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"});
+}
 
-  const boxes = document.querySelectorAll("#playlistsContainer .playlist-box");
-  const playlists = [];
+function getServerUrlByName(serverName) {
+  if (!serverName) return "";
+  const clean = serverName.trim().toUpperCase();
+  const found = Object.values(serversData).find(s => (s?.name || "").trim().toUpperCase() === clean);
+  return found ? normalizeUrl(found.url) : "";
+}
 
-  boxes.forEach(box => {
-    const rumuz = box.querySelector(".inp-rumuz").value.trim().toLocaleUpperCase("tr-TR");
-    let url = box.querySelector(".inp-url").value.trim().toLowerCase().replace(/\/+$/, "");
-    if (url && !url.startsWith("http")) url = "http://" + url;
-    const user = box.querySelector(".inp-user").value.trim();
-    const pass = box.querySelector(".inp-pass").value.trim();
+async function loadAllData() {
+  try {
+    const [custRes, devRes, srvRes] = await Promise.all([
+      fetch(`${DB_URL}/customers.json`),
+      fetch(`${DB_URL}/devices.json`),
+      fetch(`${DB_URL}/servers.json`)
+    ]);
+    customersData = (await custRes.json()) || {};
+    devicesData = (await devRes.json()) || {};
+    serversData = (await srvRes.json()) || {};
 
-    if (url && user && pass) {
-      playlists.push({ rumuz: rumuz || user.toUpperCase(), url, user, pass });
+    const existingNames = new Set(Object.values(serversData).map(s => (s?.name || "").trim().toUpperCase()));
+    for (const c of Object.values(customersData)) {
+      const sName = (c?.server_name || "").trim();
+      if (sName && !existingNames.has(sName.toUpperCase())) {
+        const firstDevUrl = (c?.devices || []).find(d => d && d.url)?.url || "";
+        const newId = "srv_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        serversData[newId] = { name: sName, url: firstDevUrl };
+        existingNames.add(sName.toUpperCase());
+        await fetch(`${DB_URL}/servers/${newId}.json`, { method: "PUT", body: JSON.stringify({ name: sName, url: firstDevUrl }) });
+      }
     }
+
+    updateServerDropdowns();
+    renderCustomers();
+    if (document.getElementById("serverManagerModal").classList.contains("show")) {
+      renderServerManagerList();
+    }
+  } catch (e) {
+    showToast("❌ Veritabanına bağlanılamadı!");
+  }
+}
+
+function getAllSortedServerNames() {
+  const set = new Set();
+  Object.values(serversData).forEach(s => { if (s && s.name) set.add(s.name.trim()); });
+  Object.values(customersData).forEach(c => { if (c && c.server_name) set.add(c.server_name.trim()); });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+}
+
+function updateServerDropdowns() {
+  const servers = getAllSortedServerNames();
+
+  const filterSel = document.getElementById("serverFilterSelect");
+  const currentFilter = filterSel.value;
+  filterSel.innerHTML = `<option value="">🌐 Tüm Sunucular (${servers.length})</option>`;
+  servers.forEach(s => {
+    filterSel.innerHTML += `<option value="${s}">${s}</option>`;
+  });
+  filterSel.value = currentFilter;
+
+  const custSel = document.getElementById("custServerSelect");
+  const currentCustSel = custSel.value;
+  custSel.innerHTML = `<option value="">-- Server Seçiniz --</option>`;
+  servers.forEach(s => {
+    const sUrl = getServerUrlByName(s);
+    custSel.innerHTML += `<option value="${s}">${s}${sUrl ? ` (${sUrl})` : ""}</option>`;
+  });
+  if (currentCustSel) custSel.value = currentCustSel;
+}
+
+/* SERVER YÖNETİMİ (AD + URL EKLE / DÜZENLE / SİL) */
+function openServerManagerModal() {
+  resetServerForm();
+  renderServerManagerList();
+  document.getElementById("serverManagerModal").classList.add("show");
+}
+
+function resetServerForm() {
+  document.getElementById("editServerId").value = "";
+  document.getElementById("newServerNameInput").value = "";
+  document.getElementById("newServerUrlInput").value = "";
+  document.getElementById("btnSaveServer").textContent = "+ Server Ekle";
+  document.getElementById("btnCancelEditServer").style.display = "none";
+}
+
+function startEditServer(srvId) {
+  const srv = serversData[srvId];
+  if (!srv) return;
+  document.getElementById("editServerId").value = srvId;
+  document.getElementById("newServerNameInput").value = srv.name || "";
+  document.getElementById("newServerUrlInput").value = srv.url || "";
+  document.getElementById("btnSaveServer").textContent = "💾 Değişiklikleri Kaydet";
+  document.getElementById("btnCancelEditServer").style.display = "inline-flex";
+}
+
+function renderServerManagerList() {
+  const box = document.getElementById("serverManagerList");
+  const entries = Object.entries(serversData).filter(([, v]) => v && v.name);
+  entries.sort((a, b) => a[1].name.localeCompare(b[1].name, "tr"));
+
+  if (entries.length === 0) {
+    box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px; text-align:center;">Henüz kayıtlı server yok. Yukarıdan server adı ve URL ekleyebilirsiniz.</div>`;
+    return;
+  }
+
+  let html = "";
+  for (const [srvId, srvObj] of entries) {
+    const srvName = srvObj.name.trim();
+    const srvUrl = srvObj.url || "URL Tanımlanmamış";
+    const userCount = Object.values(customersData).filter(c => (c?.server_name || "").trim() === srvName).length;
+    html += `
+      <div class="server-row">
+        <div class="server-row-left">
+          <div class="server-row-title">
+            <span>🌐 ${srvName}</span>
+            <span class="server-count-tag">${userCount} Müşteri</span>
+          </div>
+          <div class="server-row-url">${srvUrl}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-primary btn-sm" onclick="startEditServer('${srvId}')">✏️ Düzenle</button>
+          <button type="button" class="btn-red btn-sm" onclick="deleteServerItem('${srvId}', '${escapeHtml(srvName)}', ${userCount})">🗑️ Sil</button>
+        </div>
+      </div>
+    `;
+  }
+  box.innerHTML = html;
+}
+
+async function saveServerItem() {
+  const editId = document.getElementById("editServerId").value;
+  const name = document.getElementById("newServerNameInput").value.trim();
+  const url = normalizeUrl(document.getElementById("newServerUrlInput").value);
+
+  if (!name) return showToast("⚠️ Lütfen bir server adı yazın!");
+
+  if (editId && serversData[editId]) {
+    const oldName = (serversData[editId].name || "").trim();
+    await fetch(`${DB_URL}/servers/${editId}.json`, {
+      method: "PUT",
+      body: JSON.stringify({ name, url })
+    });
+
+    // Bu servera bağlı tüm müşterilerin server adını ve cihaz URL'lerini otomatik güncelle
+    for (const [custId, cust] of Object.entries(customersData)) {
+      if (cust && (cust.server_name || "").trim() === oldName) {
+        cust.server_name = name;
+        if (url && Array.isArray(cust.devices)) {
+          cust.devices.forEach(d => {
+            if (d && d.mac) d.url = url;
+          });
+        }
+        await fetch(`${DB_URL}/customers/${custId}.json`, {
+          method: "PUT",
+          body: JSON.stringify(cust)
+        });
+        await syncCustomerDevicesToRoot(cust);
+      }
+    }
+    showToast(`✅ "${name}" güncellendi ve bağlı cihazlara yansıtıldı!`);
+  } else {
+    const exists = getAllSortedServerNames().some(s => s.toUpperCase() === name.toUpperCase());
+    if (exists) return showToast("⚠️ Bu isimde bir server zaten kayıtlı!");
+
+    const srvId = "srv_" + Date.now();
+    await fetch(`${DB_URL}/servers/${srvId}.json`, {
+      method: "PUT",
+      body: JSON.stringify({ name, url })
+    });
+    showToast(`✅ "${name}" server listesine eklendi!`);
+  }
+
+  resetServerForm();
+  await loadAllData();
+}
+
+async function deleteServerItem(srvId, srvName, userCount) {
+  const warn = userCount > 0
+    ? `"${srvName}" serverına bağlı ${userCount} müşteri var. Server listeden silinsin mi? (Müşteri kayıtları silinmez)`
+    : `"${srvName}" serverını listeden silmek istediğinize emin misiniz?`;
+  if (!confirm(warn)) return;
+
+  await fetch(`${DB_URL}/servers/${srvId}.json`, { method: "DELETE" });
+  showToast(`🗑️ "${srvName}" server listeden çıkarıldı.`);
+  await loadAllData();
+}
+
+async function quickAddServerFromCustomer() {
+  const newName = prompt("Eklenecek yeni server adını yazın (Örn: GOLD IPTV):");
+  if (!newName || !newName.trim()) return;
+  const cleanName = newName.trim();
+  const newUrlRaw = prompt(`"${cleanName}" için Sunucu URL adresini yazın (Örn: http://gold.com:8080):`) || "";
+  const cleanUrl = normalizeUrl(newUrlRaw);
+
+  const exists = getAllSortedServerNames().find(s => s.toUpperCase() === cleanName.toUpperCase());
+  if (!exists) {
+    const srvId = "srv_" + Date.now();
+    await fetch(`${DB_URL}/servers/${srvId}.json`, {
+      method: "PUT",
+      body: JSON.stringify({ name: cleanName, url: cleanUrl })
+    });
+    serversData[srvId] = { name: cleanName, url: cleanUrl };
+    updateServerDropdowns();
+  }
+  document.getElementById("custServerSelect").value = exists || cleanName;
+  showToast(`✅ "${exists || cleanName}" eklendi ve seçildi!`);
+}
+
+/* MÜŞTERİ LİSTESİ & İŞLEMLERİ */
+function renderCustomers() {
+  const container = document.getElementById("customersContainer");
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const serverFilter = document.getElementById("serverFilterSelect").value;
+  const statusFilter = document.getElementById("statusFilterSelect").value;
+
+  const entries = Object.entries(customersData);
+  let totalOnlineDevices = 0;
+  let visibleCustomers = 0;
+  let html = "";
+
+  entries.sort((a, b) => (a[1].name || "").localeCompare(b[1].name || "", "tr"));
+
+  for (const [custId, cust] of entries) {
+    if (!cust) continue;
+    const slots = cust.devices || [];
+    let onlineCount = 0;
+    let definedCount = 0;
+    let deviceSearchMatch = false;
+
+    slots.forEach(slot => {
+      if (slot && slot.mac) {
+        definedCount++;
+        const liveDev = devicesData[slot.mac];
+        if (isDeviceOnline(liveDev)) onlineCount++;
+        if (q && ((slot.device_name || "").toLowerCase().includes(q) || slot.mac.toLowerCase().includes(q))) {
+          deviceSearchMatch = true;
+        }
+      }
+    });
+
+    totalOnlineDevices += onlineCount;
+
+    const isActive = cust.active !== false;
+    if (serverFilter && (cust.server_name || "") !== serverFilter) continue;
+    if (statusFilter === "online" && onlineCount === 0) continue;
+    if (statusFilter === "active" && !isActive) continue;
+    if (statusFilter === "passive" && isActive) continue;
+    if (q && !(cust.name || "").toLowerCase().includes(q) && !(cust.server_name || "").toLowerCase().includes(q) && !deviceSearchMatch) continue;
+
+    visibleCustomers++;
+    const isExpanded = expandedCustomers.has(custId);
+
+    html += `
+      <div class="customer-card ${isActive ? "" : "passive"}">
+        <div class="customer-header" onclick="toggleCustomerExpand('${custId}')">
+          <div class="cust-info">
+            <span style="color:var(--cyan); font-size:14px;">${isExpanded ? "▼" : "▶"}</span>
+            <span class="cust-name">👤 ${cust.name || "İsimsiz Müşteri"}</span>
+            <span class="badge badge-server">🌐 ${cust.server_name || "Server Seçilmemiş"}</span>
+            <span class="badge ${onlineCount > 0 ? "badge-online" : "badge-offline"}">
+              ${onlineCount > 0 ? `🟢 ${onlineCount}/${definedCount} Online` : `⚪ 0/${definedCount} Online`}
+            </span>
+            ${!isActive ? `<span class="badge badge-passive">⛔ PASİF (KİLİTLİ)</span>` : ""}
+          </div>
+          <div class="cust-controls" onclick="event.stopPropagation()">
+            <button class="btn-gold btn-sm" onclick="openMessageModal('customer', '${custId}', '${escapeHtml(cust.name)}')">💬 Özel Mesaj</button>
+            <button class="btn-ghost btn-sm" onclick="toggleCustomerActive('${custId}', ${!isActive})">
+              ${isActive ? "🔒 Pasif Yap" : "🔓 Aktif Et"}
+            </button>
+            <button class="btn-primary btn-sm" onclick="openCustomerModal('${custId}')">✏️ Düzenle</button>
+            <button class="btn-red btn-sm" onclick="deleteCustomer('${custId}')">🗑️</button>
+          </div>
+        </div>
+
+        <div class="device-list ${isExpanded ? "open" : ""}">
+          ${cust.note ? `<div style="color:#facc15; font-size:12px; margin-bottom:10px;">📝 Not: ${cust.note}</div>` : ""}
+          ${renderDeviceSlotsHtml(custId, slots)}
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("customerCountBadge").textContent = `${visibleCustomers} Müşteri`;
+  document.getElementById("onlineCountBadge").textContent = `🟢 ${totalOnlineDevices} Online Cihaz`;
+  container.innerHTML = html || `<div style="text-align:center; padding:40px; color:var(--muted);">Kayıtlı müşteri bulunamadı. "+ Yeni Müşteri Ekle" butonuna tıklayarak başlayabilirsiniz.</div>`;
+}
+
+function renderDeviceSlotsHtml(custId, slots) {
+  let out = "";
+  for (let i = 0; i < 5; i++) {
+    const dev = slots[i];
+    if (dev && dev.mac) {
+      const live = devicesData[dev.mac] || {};
+      const online = isDeviceOnline(live);
+      const activity = live.current_screen ? ` • 📺 ${live.current_screen}` : "";
+      out += `
+        <div class="device-slot">
+          <div class="dev-left">
+            <div class="dev-title">
+              <span class="dot ${online ? "on" : "off"}"></span>
+              <span>${i + 1}. ${dev.device_name || "Cihaz"}</span>
+              <span style="color:var(--gold); font-size:12px;">(${dev.label || dev.user || "Liste Yok"})</span>
+            </div>
+            <div class="dev-meta">
+              MAC: ${dev.mac} | Key: ${dev.key || "-"} | ${formatLastSeen(live.last_seen)}${activity}
+            </div>
+          </div>
+          <div class="dev-actions">
+            <button class="btn-gold btn-sm" onclick="openMessageModal('device', '${dev.mac}', '${escapeHtml(dev.device_name || dev.mac)}')">💬 Mesaj</button>
+            <button class="btn-primary btn-sm" onclick="openDeviceModal('${custId}', ${i})">✏️ Düzenle</button>
+            <button class="btn-red btn-sm" onclick="clearDeviceSlot('${custId}', ${i})">🗑️ Sil</button>
+          </div>
+        </div>
+      `;
+    } else {
+      out += `
+        <div class="device-slot empty">
+          <span style="color:var(--muted); font-size:13px;">${i + 1}. Boş Cihaz Slotu</span>
+          <button class="btn-ghost btn-sm" onclick="openDeviceModal('${custId}', ${i})">+ Cihaz Tanımla</button>
+        </div>
+      `;
+    }
+  }
+  return out;
+}
+
+function toggleCustomerExpand(custId) {
+  if (expandedCustomers.has(custId)) expandedCustomers.delete(custId);
+  else expandedCustomers.add(custId);
+  renderCustomers();
+}
+
+function openCustomerModal(custId = "") {
+  updateServerDropdowns();
+  document.getElementById("editCustomerId").value = custId;
+  if (custId && customersData[custId]) {
+    const c = customersData[custId];
+    document.getElementById("customerModalTitle").textContent = "Müşteri Bilgilerini Düzenle";
+    document.getElementById("custNameInput").value = c.name || "";
+    document.getElementById("custServerSelect").value = c.server_name || "";
+    document.getElementById("custNoteInput").value = c.note || "";
+  } else {
+    document.getElementById("customerModalTitle").textContent = "Yeni Müşteri Kaydı";
+    document.getElementById("custNameInput").value = "";
+    document.getElementById("custServerSelect").value = "";
+    document.getElementById("custNoteInput").value = "";
+  }
+  document.getElementById("customerModal").classList.add("show");
+}
+
+async function saveCustomer() {
+  const id = document.getElementById("editCustomerId").value || ("cust_" + Date.now());
+  const name = document.getElementById("custNameInput").value.trim();
+  const serverName = document.getElementById("custServerSelect").value.trim();
+  const note = document.getElementById("custNoteInput").value.trim();
+
+  if (!name) return showToast("⚠️ Müşteri adı boş olamaz!");
+
+  const existing = customersData[id] || { active: true, devices: [] };
+  existing.name = name;
+  existing.server_name = serverName;
+  existing.note = note;
+
+  // Eğer müşterinin serverı değiştiyse ve yeni serverın tanımlı URL'si varsa cihazlara da uygula
+  const srvUrl = getServerUrlByName(serverName);
+  if (srvUrl && Array.isArray(existing.devices)) {
+    existing.devices.forEach(d => {
+      if (d && d.mac && !d.url) d.url = srvUrl;
+    });
+  }
+
+  await fetch(`${DB_URL}/customers/${id}.json`, {
+    method: "PUT",
+    body: JSON.stringify(existing)
   });
 
-  if (playlists.length === 0) return alert("En az 1 adet eksiksiz oynatma listesi doldurun.");
+  await syncCustomerDevicesToRoot(existing);
+  expandedCustomers.add(id);
+  closeModal("customerModal");
+  showToast("✅ Müşteri kaydedildi!");
+  loadAllData();
+}
 
-  const first = playlists[0];
+async function toggleCustomerActive(custId, makeActive) {
+  const cust = customersData[custId];
+  if (!cust) return;
+  cust.active = makeActive;
+
+  await fetch(`${DB_URL}/customers/${custId}/active.json`, {
+    method: "PUT",
+    body: JSON.stringify(makeActive)
+  });
+  await syncCustomerDevicesToRoot(cust);
+  showToast(makeActive ? "✅ Müşteri aktif edildi!" : "🔒 Müşteri pasif (kilitli) duruma alındı!");
+  loadAllData();
+}
+
+async function deleteCustomer(custId) {
+  if (!confirm("Bu müşteriyi ve tanımlı tüm cihazlarını silmek istediğinize emin misiniz?")) return;
+  const cust = customersData[custId];
+  if (cust && cust.devices) {
+    for (const d of cust.devices) {
+      if (d && d.mac) {
+        await fetch(`${DB_URL}/devices/${d.mac}.json`, { method: "DELETE" });
+      }
+    }
+  }
+  await fetch(`${DB_URL}/customers/${custId}.json`, { method: "DELETE" });
+  showToast("🗑️ Müşteri silindi.");
+  loadAllData();
+}
+
+function openDeviceModal(custId, slotIndex) {
+  const cust = customersData[custId];
+  if (!cust) return;
+  document.getElementById("devCustId").value = custId;
+  document.getElementById("devSlotIndex").value = slotIndex;
+
+  const dev = (cust.devices || [])[slotIndex] || {};
+  const autoServerUrl = getServerUrlByName(cust.server_name);
+
+  document.getElementById("deviceModalTitle").textContent = `${cust.name} (${cust.server_name || "Server Yok"}) — ${slotIndex + 1}. Cihaz`;
+  document.getElementById("devNameInput").value = dev.device_name || "";
+  document.getElementById("devMacInput").value = dev.mac || "";
+  document.getElementById("devKeyInput").value = dev.key || "";
+  document.getElementById("devUrlInput").value = dev.url || autoServerUrl || "";
+  document.getElementById("devUserInput").value = dev.user || "";
+  document.getElementById("devPassInput").value = dev.pass || "";
+  document.getElementById("devListLabelInput").value = dev.label || cust.server_name || "";
+
+  const slot1 = (cust.devices || [])[0];
+  document.getElementById("btnCopyFromSlot1").style.display = (slotIndex > 0 && slot1 && slot1.user) ? "inline-flex" : "none";
+  document.getElementById("deviceModal").classList.add("show");
+}
+
+function copyFromFirstSlot() {
+  const custId = document.getElementById("devCustId").value;
+  const slot1 = (customersData[custId]?.devices || [])[0];
+  if (!slot1) return;
+  document.getElementById("devListLabelInput").value = slot1.label || "";
+  document.getElementById("devUrlInput").value = slot1.url || "";
+  document.getElementById("devUserInput").value = slot1.user || "";
+  document.getElementById("devPassInput").value = slot1.pass || "";
+  showToast("📋 1. cihazın kullanıcı bilgileri kopyalandı!");
+}
+
+async function saveDeviceSlot() {
+  const custId = document.getElementById("devCustId").value;
+  const slotIndex = Number(document.getElementById("devSlotIndex").value);
+  const cust = customersData[custId];
+  if (!cust) return;
+
+  const mac = document.getElementById("devMacInput").value.trim().toUpperCase();
+  const key = document.getElementById("devKeyInput").value.trim();
+  const deviceName = document.getElementById("devNameInput").value.trim() || `Cihaz ${slotIndex + 1}`;
+  const autoServerUrl = getServerUrlByName(cust.server_name);
+  const url = normalizeUrl(document.getElementById("devUrlInput").value) || autoServerUrl;
+  const user = document.getElementById("devUserInput").value.trim();
+  const pass = document.getElementById("devPassInput").value.trim();
+  const label = document.getElementById("devListLabelInput").value.trim() || cust.server_name || user;
+
+  if (mac.length !== 17) return showToast("⚠️ Geçerli bir 17 haneli MAC adresi girin!");
+
+  if (!cust.devices) cust.devices = [];
+  const oldMac = cust.devices[slotIndex]?.mac;
+  if (oldMac && oldMac !== mac) {
+    await fetch(`${DB_URL}/devices/${oldMac}.json`, { method: "DELETE" });
+  }
+
+  cust.devices[slotIndex] = { device_name: deviceName, mac, key, label, url, user, pass };
+
+  await fetch(`${DB_URL}/customers/${custId}.json`, {
+    method: "PUT",
+    body: JSON.stringify(cust)
+  });
+
+  await syncSingleDeviceToRoot(cust, cust.devices[slotIndex]);
+  closeModal("deviceModal");
+  showToast("✅ Cihaz kaydedildi ve MAC adresine işlendi!");
+  loadAllData();
+}
+
+async function clearDeviceSlot(custId, slotIndex) {
+  if (!confirm("Bu cihaz slotunu silmek istediğinize emin misiniz?")) return;
+  const cust = customersData[custId];
+  const dev = cust?.devices?.[slotIndex];
+  if (dev && dev.mac) {
+    await fetch(`${DB_URL}/devices/${dev.mac}.json`, { method: "DELETE" });
+  }
+  cust.devices[slotIndex] = null;
+  await fetch(`${DB_URL}/customers/${custId}.json`, {
+    method: "PUT",
+    body: JSON.stringify(cust)
+  });
+  showToast("🗑️ Cihaz slotu temizlendi.");
+  loadAllData();
+}
+
+async function syncSingleDeviceToRoot(cust, dev) {
+  if (!dev || !dev.mac) return;
+  const existingRoot = devicesData[dev.mac] || {};
+  const finalUrl = normalizeUrl(dev.url) || getServerUrlByName(cust.server_name);
   const payload = {
-    key,
-    rumuz: first.rumuz,
-    url: first.url,
-    user: first.user,
-    pass: first.pass,
-    playlists
+    ...existingRoot,
+    key: dev.key || "",
+    rumuz: dev.label || cust.name || dev.user || "",
+    url: finalUrl,
+    user: dev.user || "",
+    pass: dev.pass || "",
+    server_name: cust.server_name || "",
+    customer_id: cust.name || "",
+    active: cust.active !== false,
+    playlists: finalUrl ? [{ rumuz: dev.label || dev.user, url: finalUrl, user: dev.user, pass: dev.pass }] : []
+  };
+  await fetch(`${DB_URL}/devices/${dev.mac}.json`, {
+    method: "PUT",
+    body: JSON.stringify(payload)
+  });
+}
+
+async function syncCustomerDevicesToRoot(cust) {
+  if (!cust || !cust.devices) return;
+  for (const dev of cust.devices) {
+    if (dev && dev.mac) await syncSingleDeviceToRoot(cust, dev);
+  }
+}
+
+/* CANLI MESAJ / GRUP DUYURUSU SİSTEMİ */
+function openBroadcastModal() {
+  document.getElementById("msgTargetType").value = "broadcast";
+  document.getElementById("msgTargetId").value = "";
+  document.getElementById("messageModalTitle").textContent = "📢 Grup / Genel Canlı Duyuru Gönder";
+  document.getElementById("msgServerGroup").style.display = "block";
+  document.getElementById("btnClearAnnouncement").style.display = "inline-flex";
+
+  const sel = document.getElementById("msgServerSelect");
+  sel.innerHTML = `<option value="ALL">🌍 TÜM SUNUCULAR (Herkese Gönder)</option>`;
+  const servers = getAllSortedServerNames();
+  servers.forEach(s => { sel.innerHTML += `<option value="${s}">🌐 Sadece "${s}" Sunucusu Kullanıcıları</option>`; });
+
+  document.getElementById("msgBodyInput").value = "";
+  document.getElementById("messageModal").classList.add("show");
+}
+
+function openMessageModal(type, targetId, targetLabel) {
+  document.getElementById("msgTargetType").value = type;
+  document.getElementById("msgTargetId").value = targetId;
+  document.getElementById("msgServerGroup").style.display = "none";
+  document.getElementById("btnClearAnnouncement").style.display = "inline-flex";
+  document.getElementById("messageModalTitle").textContent =
+    type === "customer" ? `💬 ${targetLabel} (Tüm Cihazlarına Mesaj)` : `💬 ${targetLabel} Cihazına Özel Mesaj`;
+  document.getElementById("msgBodyInput").value = "";
+  document.getElementById("messageModal").classList.add("show");
+}
+
+async function sendRemoteMessage() {
+  const type = document.getElementById("msgTargetType").value;
+  const targetId = document.getElementById("msgTargetId").value;
+  const title = document.getElementById("msgTitleInput").value.trim() || "📢 Duyuru";
+  const message = document.getElementById("msgBodyInput").value.trim();
+  if (!message) return showToast("⚠️ Lütfen mesaj metnini yazın!");
+
+  const annObj = {
+    id: "msg_" + Date.now(),
+    title,
+    message,
+    active: true,
+    timestamp: Date.now()
   };
 
-  try {
-    await fetch(`${FIREBASE_URL}/devices/${mac}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    showListScreen();
-  } catch (e) {
-    alert("Kaydetme hatası: " + e.message);
+  if (type === "device") {
+    await fetch(`${DB_URL}/devices/${targetId}/announcement.json`, { method: "PUT", body: JSON.stringify(annObj) });
+  } else if (type === "customer") {
+    const cust = customersData[targetId];
+    if (cust && cust.devices) {
+      for (const dev of cust.devices) {
+        if (dev && dev.mac) {
+          await fetch(`${DB_URL}/devices/${dev.mac}/announcement.json`, { method: "PUT", body: JSON.stringify(annObj) });
+        }
+      }
+    }
+  } else if (type === "broadcast") {
+    const srv = document.getElementById("msgServerSelect").value;
+    if (srv === "ALL") {
+      await fetch(`${DB_URL}/global_announcement.json`, { method: "PUT", body: JSON.stringify(annObj) });
+    } else {
+      for (const cust of Object.values(customersData)) {
+        if (cust && (cust.server_name || "").trim() === srv && cust.devices) {
+          for (const dev of cust.devices) {
+            if (dev && dev.mac) {
+              await fetch(`${DB_URL}/devices/${dev.mac}/announcement.json`, { method: "PUT", body: JSON.stringify(annObj) });
+            }
+          }
+        }
+      }
+    }
   }
+
+  closeModal("messageModal");
+  showToast("🚀 Canlı mesaj başarıyla gönderildi!");
 }
 
-async function deleteDevice(mac) {
-  if (!confirm(`${mac} cihazını ve tanımlı tüm listelerini silmek istediğinize emin misiniz?`)) return;
-  try {
-    await fetch(`${FIREBASE_URL}/devices/${mac}.json`, { method: "DELETE" });
-    delete allDevices[mac];
-    renderTable();
-  } catch (e) {
-    alert("Silme hatası: " + e.message);
+async function clearRemoteMessage() {
+  const type = document.getElementById("msgTargetType").value;
+  const targetId = document.getElementById("msgTargetId").value;
+
+  if (type === "device") {
+    await fetch(`${DB_URL}/devices/${targetId}/announcement.json`, { method: "DELETE" });
+  } else if (type === "customer") {
+    const cust = customersData[targetId];
+    if (cust && cust.devices) {
+      for (const dev of cust.devices) {
+        if (dev && dev.mac) await fetch(`${DB_URL}/devices/${dev.mac}/announcement.json`, { method: "DELETE" });
+      }
+    }
+  } else {
+    await fetch(`${DB_URL}/global_announcement.json`, { method: "DELETE" });
   }
+  closeModal("messageModal");
+  showToast("🗑️ Duyuru yayından kaldırıldı.");
 }
+
+/* ESKİ TEKİL KAYITLARI MÜŞTERİ KARTINA AKTARMA */
+async function importLegacyDevices() {
+  const existingMacs = new Set();
+  Object.values(customersData).forEach(c => {
+    (c?.devices || []).forEach(d => { if (d?.mac) existingMacs.add(d.mac); });
+  });
+
+  let imported = 0;
+  for (const [mac, dev] of Object.entries(devicesData)) {
+    if (!dev || existingMacs.has(mac)) continue;
+    const custId = "cust_imp_" + mac.replace(/:/g, "");
+    const firstPl = (dev.playlists && dev.playlists[0]) || {};
+    const custObj = {
+      name: dev.rumuz || dev.user || mac,
+      server_name: dev.server_name || "Genel Sunucu",
+      active: dev.active !== false,
+      note: "Eski kayıttan aktarıldı",
+      devices: [{
+        device_name: dev.rumuz || "Ana Cihaz",
+        mac: mac,
+        key: dev.key || "",
+        label: firstPl.rumuz || dev.rumuz || "",
+        url: firstPl.url || dev.url || "",
+        user: firstPl.user || dev.user || "",
+        pass: firstPl.pass || dev.pass || ""
+      }]
+    };
+    await fetch(`${DB_URL}/customers/${custId}.json`, { method: "PUT", body: JSON.stringify(custObj) });
+    imported++;
+  }
+  showToast(imported > 0 ? `📥 ${imported} eski kayıt müşteri kartına aktarıldı!` : "Aktarılacak yeni eski kayıt bulunamadı.");
+  loadAllData();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+function escapeHtml(str) { return (str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
 </script>
 </body>
 </html>
