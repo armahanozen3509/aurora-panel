@@ -22,12 +22,10 @@
   body { background: radial-gradient(circle at top, #0f2547 0%, #050a14 100%); color: var(--text); min-height: 100vh; padding: 20px; }
   .container { max-width: 1180px; margin: 0 auto; }
 
-  /* Login */
   .login-box { max-width: 400px; margin: 12vh auto; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 34px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
   .login-box h2 { color: var(--cyan); margin-bottom: 8px; letter-spacing: 1px; }
   .login-box p { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
 
-  /* Inputs & Buttons */
   input, select, textarea {
     width: 100%; background: #071124; border: 1px solid var(--border); color: var(--text);
     padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; transition: 0.2s;
@@ -46,7 +44,6 @@
   .btn-ghost { background: rgba(30, 41, 59, 0.8); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.2); }
   .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
 
-  /* Header */
   .topbar {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
     background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 24px; margin-bottom: 18px;
@@ -55,11 +52,9 @@
   .stats-pill { background: rgba(56, 189, 248, 0.12); color: var(--cyan); padding: 4px 12px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border); }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-  /* Filter Bar */
   .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
   @media (max-width: 768px) { .filter-bar { grid-template-columns: 1fr; } }
 
-  /* Customer Cards */
   .customer-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 18px;
     margin-bottom: 14px; overflow: hidden; transition: 0.2s;
@@ -80,7 +75,6 @@
 
   .cust-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-  /* Device Slots inside Customer */
   .device-list { padding: 14px 22px 20px; border-top: 1px solid var(--border); display: none; background: rgba(6, 13, 28, 0.45); }
   .device-list.open { display: block; }
   .device-slot {
@@ -97,7 +91,6 @@
   .dev-meta { font-size: 12px; color: var(--muted); font-family: monospace; }
   .dev-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-  /* Server Manager List */
   .server-row {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     background: var(--card2); border: 1px solid rgba(56, 189, 248, 0.2);
@@ -108,7 +101,6 @@
   .server-row-url { font-size: 12px; color: var(--muted); font-family: monospace; }
   .server-count-tag { background: rgba(250, 204, 21, 0.15); color: var(--gold); padding: 2px 8px; border-radius: 6px; font-size: 11px; }
 
-  /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(2, 6, 15, 0.82); backdrop-filter: blur(4px);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
@@ -135,7 +127,6 @@
 </head>
 <body>
 
-<!-- GİRİŞ EKRANI -->
 <div id="loginScreen" class="login-box">
   <h2>AURORA IPTV YÖNETİM</h2>
   <p>Müşteri, Server, Cihaz & Canlı Duyuru Merkezi</p>
@@ -145,7 +136,6 @@
   <button class="btn-primary" style="width:100%; justify-content:center;" onclick="loginAdmin()">Giriş Yap</button>
 </div>
 
-<!-- ANA PANEL -->
 <div id="mainPanel" class="container" style="display:none;">
   <div class="topbar">
     <h1>
@@ -157,13 +147,12 @@
       <button class="btn-green" onclick="openCustomerModal()">+ Yeni Müşteri Ekle</button>
       <button class="btn-cyan" onclick="openServerManagerModal()">🌐 Server Yönetimi</button>
       <button class="btn-gold" onclick="openBroadcastModal()">📢 Grup / Genel Mesaj</button>
-      <button class="btn-ghost" onclick="importLegacyDevices()" title="Eski tekil cihaz kayıtlarını müşteri kartına aktarır">📥 Eski Kayıtları Aktar</button>
+      <button class="btn-ghost" onclick="importLegacyDevices()">📥 Eski Kayıtları Aktar</button>
       <button class="btn-primary" onclick="loadAllData()">↻ Yenile</button>
       <button class="btn-red" onclick="logoutAdmin()">Çıkış</button>
     </div>
   </div>
 
-  <!-- ARAMA & SUNUCU FİLTRESİ -->
   <div class="filter-bar">
     <input type="text" id="searchInput" placeholder="🔍 Müşteri adı, cihaz ismi veya MAC adresi ara..." oninput="renderCustomers()">
     <select id="serverFilterSelect" onchange="renderCustomers()">
@@ -180,7 +169,6 @@
   <div id="customersContainer"></div>
 </div>
 
-<!-- MODAL 1: MÜŞTERİ EKLE / DÜZENLE (COMBOBOX SERVER SEÇİMLİ) -->
 <div id="customerModal" class="modal-backdrop">
   <div class="modal">
     <h3 id="customerModalTitle">Yeni Müşteri Kaydı</h3>
@@ -207,7 +195,6 @@
   </div>
 </div>
 
-<!-- MODAL 2: SERVER YÖNETİMİ (AD + URL EKLEME / DÜZENLEME / SİLME) -->
 <div id="serverManagerModal" class="modal-backdrop">
   <div class="modal">
     <h3>🌐 Server Yönetimi (İsim & Otomatik URL Tanımlama)</h3>
@@ -238,7 +225,6 @@
   </div>
 </div>
 
-<!-- MODAL 3: CİHAZ SLOTU EKLE / DÜZENLE (5 SLOTTAN BİRİ) -->
 <div id="deviceModal" class="modal-backdrop">
   <div class="modal">
     <h3 id="deviceModalTitle">Cihaz Tanımla</h3>
@@ -291,7 +277,6 @@
   </div>
 </div>
 
-<!-- MODAL 4: CANLI MESAJ / GRUP DUYURUSU GÖNDER -->
 <div id="messageModal" class="modal-backdrop">
   <div class="modal">
     <h3 id="messageModalTitle">💬 Canlı Mesaj / Duyuru Gönder</h3>
@@ -327,7 +312,7 @@ const ADMIN_PASS = "1923";
 
 let customersData = {};
 let devicesData = {};
-let serversData = {}; // { srv_id: { name: "GOLD IPTV", url: "http://gold.com:8080" } }
+let serversData = {};
 let expandedCustomers = new Set();
 
 function showToast(msg) {
@@ -459,7 +444,6 @@ function updateServerDropdowns() {
   if (currentCustSel) custSel.value = currentCustSel;
 }
 
-/* SERVER YÖNETİMİ (AD + URL EKLE / DÜZENLE / SİL) */
 function openServerManagerModal() {
   resetServerForm();
   renderServerManagerList();
@@ -532,7 +516,6 @@ async function saveServerItem() {
       body: JSON.stringify({ name, url })
     });
 
-    // Bu servera bağlı tüm müşterilerin server adını ve cihaz URL'lerini otomatik güncelle
     for (const [custId, cust] of Object.entries(customersData)) {
       if (cust && (cust.server_name || "").trim() === oldName) {
         cust.server_name = name;
@@ -597,7 +580,6 @@ async function quickAddServerFromCustomer() {
   showToast(`✅ "${exists || cleanName}" eklendi ve seçildi!`);
 }
 
-/* MÜŞTERİ LİSTESİ & İŞLEMLERİ */
 function renderCustomers() {
   const container = document.getElementById("customersContainer");
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -752,7 +734,6 @@ async function saveCustomer() {
   existing.server_name = serverName;
   existing.note = note;
 
-  // Eğer müşterinin serverı değiştiyse ve yeni serverın tanımlı URL'si varsa cihazlara da uygula
   const srvUrl = getServerUrlByName(serverName);
   if (srvUrl && Array.isArray(existing.devices)) {
     existing.devices.forEach(d => {
@@ -916,7 +897,6 @@ async function syncCustomerDevicesToRoot(cust) {
   }
 }
 
-/* CANLI MESAJ / GRUP DUYURUSU SİSTEMİ */
 function openBroadcastModal() {
   document.getElementById("msgTargetType").value = "broadcast";
   document.getElementById("msgTargetId").value = "";
@@ -1011,7 +991,6 @@ async function clearRemoteMessage() {
   showToast("🗑️ Duyuru yayından kaldırıldı.");
 }
 
-/* ESKİ TEKİL KAYITLARI MÜŞTERİ KARTINA AKTARMA */
 async function importLegacyDevices() {
   const existingMacs = new Set();
   Object.values(customersData).forEach(c => {
