@@ -74,7 +74,6 @@
       <button class="btn-gr" onclick="openCustModal()">+ Yeni Müşteri</button>
       <button class="btn-c" onclick="openSrvModal()">🌐 Server Yönetimi</button>
       <button class="btn-g" onclick="openBcastModal()">📢 Grup Mesaj</button>
-      <button class="btn-gh" onclick="importLegacy()">📥 Eski Aktar</button>
       <button class="btn-p" onclick="loadAll()">↻ Yenile</button>
       <button class="btn-r" onclick="logoutAdmin()">Çıkış</button>
     </div>
@@ -118,31 +117,28 @@
   </div>
 </div>
 <div id="devModal" class="mb">
-  <div class="modal">
-    <h3 id="dTitle" style="color:var(--g);margin-bottom:14px">Cihaz Tanımla</h3>
+  <div class="modal" style="max-width:640px;">
+    <h3 id="dTitle" style="color:var(--g);margin-bottom:14px">Cihaz & Çoklu Liste Tanımla</h3>
     <input type="hidden" id="dCustId"><input type="hidden" id="dSlotIdx">
-    <div class="fg"><label>Cihaz İsmi</label><input id="dNameIn" placeholder="Salon TV, Box vb."></div>
+    <div class="fg"><label>Cihaz İsmi (Örn: Salon TV, PC, Box)</label><input id="dNameIn" placeholder="Cihaz adı"></div>
     <div class="g2">
       <div class="fg"><label>MAC Adresi</label><input id="dMacIn" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" oninput="fmtMac(this)"></div>
       <div class="fg"><label>Device Key</label><input id="dKeyIn" maxlength="4" placeholder="1234"></div>
     </div>
-    <div class="fg">
-      <label>Bu Cihazın Serverı (URL otomatik gelir)</label>
-      <div style="display:flex;gap:6px">
-        <select id="dSrvSel" onchange="onDevSrvChange()"></select>
-        <button type="button" class="btn-c btn-sm" onclick="quickAddSrv()">+ Yeni</button>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--b);padding-top:12px;margin:10px 0;">
+      <span style="color:var(--g);font-size:13px;font-weight:700;">📺 Bu Cihazın Oynatma Listeleri</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-gh btn-sm" id="btnCopy1" onclick="copySlot1()">📋 1. Cihazdan Kopyala</button>
+        <button type="button" class="btn-gr btn-sm" onclick="addPlaylistRow()">+ Liste Ekle</button>
       </div>
     </div>
-    <div class="fg"><label>Sunucu URL</label><input id="dUrlIn" placeholder="http://sunucu:8080"></div>
-    <div class="g2">
-      <div class="fg"><label>Kullanıcı Adı</label><input id="dUserIn" placeholder="Kullanıcı adı"></div>
-      <div class="fg"><label>Şifre</label><input id="dPassIn" placeholder="Şifre"></div>
-    </div>
-    <div class="fg"><label>Liste Rumuzu</label><input id="dLabelIn" placeholder="Örn: Ana Paket"></div>
+
+    <div id="devPlaylistsBox"></div>
+
     <div class="mf">
-      <button type="button" class="btn-gh btn-sm" id="btnCopy1" onclick="copySlot1()" style="margin-right:auto">📋 1. Cihazdan Kopyala</button>
       <button class="btn-gh" onclick="closeM('devModal')">İptal</button>
-      <button class="btn-p" onclick="saveDev()">Kaydet</button>
+      <button class="btn-p" onclick="saveDev()">Cihazı ve Listeleri Kaydet</button>
     </div>
   </div>
 </div>
@@ -186,6 +182,7 @@ function loginAdmin() {
 }
 function logoutAdmin() { sessionStorage.removeItem("a_auth"); location.reload(); }
 window.onload = () => { if (sessionStorage.getItem("a_auth") === "1") loginAdmin(); };
+
 function fmtMac(el) {
   let c = el.value.replace(/[^a-fA-F0-9]/g, "").toUpperCase().slice(0, 12);
   let p = c.match(/.{1,2}/g); el.value = p ? p.join(":") : "";
@@ -208,12 +205,24 @@ function getSrvUrl(name) {
   const f = Object.values(serversData).find(s => (s?.name || "").trim().toUpperCase() === name.trim().toUpperCase());
   return f ? normUrl(f.url) : "";
 }
+function getDevPlaylists(d) {
+  if (!d) return [];
+  if (Array.isArray(d.playlists) && d.playlists.length > 0) return d.playlists;
+  if (d.url || d.user || d.server_name) {
+    return [{ server_name: d.server_name || "", rumuz: d.label || d.rumuz || "", url: d.url || "", user: d.user || "", pass: d.pass || "" }];
+  }
+  return [];
+}
 function getSortedServers() {
   const s = new Set();
   Object.values(serversData).forEach(x => { if (x?.name) s.add(x.name.trim()); });
-  Object.values(customersData).forEach(c => (c?.devices || []).forEach(d => { if (d?.server_name) s.add(d.server_name.trim()); }));
+  Object.values(customersData).forEach(c => (c?.devices || []).forEach(d => {
+    if (d?.server_name) s.add(d.server_name.trim());
+    getDevPlaylists(d).forEach(p => { if (p?.server_name) s.add(p.server_name.trim()); });
+  }));
   return Array.from(s).sort((a, b) => a.localeCompare(b, "tr"));
 }
+
 async function loadAll() {
   try {
     const [cR, dR, sR] = await Promise.all([fetch(`${DB_URL}/customers.json`), fetch(`${DB_URL}/devices.json`), fetch(`${DB_URL}/servers.json`)]);
@@ -228,6 +237,7 @@ function updateSrvDrops() {
   f.innerHTML = `<option value="">🌐 Tüm Sunucular (${list.length})</option>` + list.map(s => `<option value="${s}">${s}</option>`).join("");
   f.value = cur;
 }
+
 function openSrvModal() { resetSForm(); renderSrvList(); document.getElementById("srvModal").classList.add("show"); }
 function resetSForm() {
   document.getElementById("editSId").value = ""; document.getElementById("sNameIn").value = ""; document.getElementById("sUrlIn").value = "";
@@ -243,7 +253,10 @@ function renderSrvList() {
   const ent = Object.entries(serversData).filter(([, v]) => v?.name).sort((a, b) => a[1].name.localeCompare(b[1].name, "tr"));
   if (!ent.length) { box.innerHTML = `<div style="color:var(--m);font-size:13px;text-align:center;padding:10px">Kayıtlı server yok.</div>`; return; }
   box.innerHTML = ent.map(([id, s]) => {
-    let cnt = 0; Object.values(customersData).forEach(c => (c?.devices || []).forEach(d => { if (d?.mac && (d.server_name || "").trim() === s.name.trim()) cnt++; }));
+    let cnt = 0;
+    Object.values(customersData).forEach(c => (c?.devices || []).forEach(d => {
+      if (d?.mac && getDevPlaylists(d).some(p => (p.server_name || "").trim() === s.name.trim())) cnt++;
+    }));
     return `<div class="slot"><div><b>🌐 ${s.name}</b> <span class="pill" style="font-size:11px">${cnt} Cihaz</span><div style="font-size:12px;color:var(--m)">${s.url || "URL Yok"}</div></div><div style="display:flex;gap:6px"><button class="btn-p btn-sm" onclick="editSrv('${id}')">✏️</button><button class="btn-r btn-sm" onclick="delSrv('${id}','${esc(s.name)}')">🗑️</button></div></div>`;
   }).join("");
 }
@@ -255,10 +268,14 @@ async function saveSrv() {
     await fetch(`${DB_URL}/servers/${id}.json`, { method: "PUT", body: JSON.stringify({ name, url }) });
     for (const [cid, c] of Object.entries(customersData)) {
       let chg = false;
-      (c?.devices || []).forEach(d => { if (d?.mac && (d.server_name || "").trim() === old) { d.server_name = name; if (url) d.url = url; chg = true; } });
+      (c?.devices || []).forEach(d => {
+        if (!d?.mac) return;
+        if ((d.server_name || "").trim() === old) { d.server_name = name; if (url) d.url = url; chg = true; }
+        (d.playlists || []).forEach(p => { if ((p.server_name || "").trim() === old) { p.server_name = name; if (url) p.url = url; chg = true; } });
+      });
       if (chg) { await fetch(`${DB_URL}/customers/${cid}.json`, { method: "PUT", body: JSON.stringify(c) }); await syncCustRoot(c); }
     }
-    toast("✅ Server ve bağlı cihazlar güncellendi!");
+    toast("✅ Server ve bağlı listeler güncellendi!");
   } else {
     await fetch(`${DB_URL}/servers/srv_${Date.now()}.json`, { method: "PUT", body: JSON.stringify({ name, url }) });
     toast("✅ Server eklendi!");
@@ -269,59 +286,46 @@ async function delSrv(id, name) {
   if (!confirm(`"${name}" silinsin mi?`)) return;
   await fetch(`${DB_URL}/servers/${id}.json`, { method: "DELETE" }); loadAll();
 }
-async function quickAddSrv() {
-  const n = prompt("Yeni server adı:"); if (!n || !n.trim()) return;
-  const u = normUrl(prompt(`"${n.trim()}" URL adresi:`) || "");
-  const id = "srv_" + Date.now();
-  await fetch(`${DB_URL}/servers/${id}.json`, { method: "PUT", body: JSON.stringify({ name: n.trim(), url: u }) });
-  serversData[id] = { name: n.trim(), url: u };
-  fillDevSrvSelect(n.trim());
-  if (u) document.getElementById("dUrlIn").value = u;
-  toast("✅ Server eklendi!");
-}
-function fillDevSrvSelect(selVal = "") {
-  const sel = document.getElementById("dSrvSel");
-  sel.innerHTML = `<option value="">-- Server Seçin --</option>` + getSortedServers().map(s => `<option value="${s}">${s}</option>`).join("");
-  if (selVal) sel.value = selVal;
-}
-function onDevSrvChange() {
-  const u = getSrvUrl(document.getElementById("dSrvSel").value);
-  if (u) document.getElementById("dUrlIn").value = u;
-}
+
 function renderCust() {
   const box = document.getElementById("custBox"), q = document.getElementById("qIn").value.trim().toLowerCase();
   const sF = document.getElementById("srvFilter").value, stF = document.getElementById("stFilter").value;
   let totOn = 0, vis = 0, html = "";
   const ent = Object.entries(customersData).sort((a, b) => (a[1]?.name || "").localeCompare(b[1]?.name || "", "tr"));
+
   for (const [cid, c] of ent) {
     if (!c) continue;
     const slots = c.devices || [];
-    let onCnt = 0, defCnt = 0, devMatch = false;
-    const srvSet = new Set();
-    if (c.server_name) srvSet.add(c.server_name.trim());
+    let onCnt = 0, defCnt = 0, devMatch = false, hasSrvFilter = !sF;
+
     slots.forEach(d => {
       if (d?.mac) {
         defCnt++;
-        if (d.server_name) srvSet.add(d.server_name.trim());
         if (isOn(devicesData[d.mac])) onCnt++;
-        if (q && ((d.device_name || "").toLowerCase().includes(q) || d.mac.toLowerCase().includes(q) || (d.server_name || "").toLowerCase().includes(q))) devMatch = true;
+        const pls = getDevPlaylists(d);
+        pls.forEach(p => {
+          if (sF && (p.server_name || "").trim() === sF) hasSrvFilter = true;
+          if (q && ((p.server_name || "").toLowerCase().includes(q) || (p.rumuz || "").toLowerCase().includes(q) || (p.user || "").toLowerCase().includes(q))) devMatch = true;
+        });
+        if (q && ((d.device_name || "").toLowerCase().includes(q) || d.mac.toLowerCase().includes(q))) devMatch = true;
       }
     });
+
     totOn += onCnt;
     const act = c.active !== false;
-    if (sF && !srvSet.has(sF)) continue;
+    if (!hasSrvFilter) continue;
     if (stF === "online" && !onCnt) continue;
     if (stF === "active" && !act) continue;
     if (stF === "passive" && act) continue;
     if (q && !(c.name || "").toLowerCase().includes(q) && !devMatch) continue;
+
     vis++;
     const open = expandedCust.has(cid);
-    const badges = Array.from(srvSet).map(s => `<span class="badge b-srv">🌐 ${s}</span>`).join("") || `<span class="badge b-off">Server Yok</span>`;
     html += `<div class="cust-card" style="${act ? "" : "border-color:rgba(239,68,68,.5);opacity:.85"}">
       <div class="cust-hdr" onclick="toggleExp('${cid}')">
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
           <span style="color:var(--c)">${open ? "▼" : "▶"}</span>
-          <b style="font-size:16px">👤 ${c.name || "İsimsiz"}</b> ${badges}
+          <b style="font-size:16px">👤 ${c.name || "İsimsiz"}</b>
           <span class="badge ${onCnt ? "b-on" : "b-off"}">${onCnt ? `🟢 ${onCnt}/${defCnt} Online` : `⚪ 0/${defCnt} Online`}</span>
           ${!act ? `<span class="badge b-pas">⛔ PASİF</span>` : ""}
         </div>
@@ -339,23 +343,37 @@ function renderCust() {
   document.getElementById("oBadge").textContent = `🟢 ${totOn} Online`;
   box.innerHTML = html || `<div style="text-align:center;padding:35px;color:var(--m)">Kayıt bulunamadı.</div>`;
 }
+
 function renderSlots(cid, slots) {
   let out = "";
   for (let i = 0; i < 5; i++) {
     const d = slots[i];
     if (d?.mac) {
       const live = devicesData[d.mac] || {}, on = isOn(live);
+      const pls = getDevPlaylists(d);
+      const plBadges = pls.map((p, idx) => `<span class="badge b-srv" style="font-size:11px">📺 ${idx + 1}. ${p.server_name || p.rumuz || "Liste"}${p.rumuz && p.server_name ? ` (${p.rumuz})` : ""}</span>`).join("");
+      
+      // Mesaj Okundu / Bekliyor rozeti
+      let msgStatusHtml = "";
+      const ann = live.announcement;
+      if (ann && ann.message) {
+        if (ann.active === false) {
+          const readTime = ann.read_at ? ` (${fmtSeen(ann.read_at)})` : "";
+          msgStatusHtml = `<span class="badge b-on" style="font-size:11px" title="${esc(ann.message)}">👁️ Mesaj Okundu${readTime}</span>`;
+        } else {
+          msgStatusHtml = `<span class="badge" style="background:rgba(250,204,21,.15);color:var(--g);border:1px solid rgba(250,204,21,.35);font-size:11px" title="${esc(ann.message)}">⏳ Mesaj Bekliyor</span>`;
+        }
+      }
+
       out += `<div class="slot">
         <div>
-          <div style="font-weight:700;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:7px">
-            <span class="dot ${on ? "on" : "off"}"></span> ${i + 1}. ${d.device_name || "Cihaz"}
-            <span class="badge b-srv" style="font-size:11px">🌐 ${d.server_name || "Server Yok"}</span>
-            <span style="color:var(--g);font-size:12px">(${d.label || d.user || ""})</span>
+          <div style="font-weight:700;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+            <span class="dot ${on ? "on" : "off"}"></span> ${i + 1}. ${d.device_name || "Cihaz"} ${plBadges} ${msgStatusHtml}
           </div>
-          <div style="font-size:12px;color:var(--m);font-family:monospace;margin-top:3px">MAC: ${d.mac} | Key: ${d.key || "-"} | ${fmtSeen(live.last_seen)}</div>
+          <div style="font-size:12px;color:var(--m);font-family:monospace;margin-top:4px">MAC: ${d.mac} | Key: ${d.key || "-"} | ${pls.length} Liste | ${fmtSeen(live.last_seen)}</div>
         </div>
         <div style="display:flex;gap:6px">
-          <button class="btn-g btn-sm" onclick="openMsg('device','${d.mac}','${esc(d.device_name || d.mac)}')">💬</button>
+          <button class="btn-g btn-sm" title="Sadece bu cihaza mesaj gönder" onclick="openMsg('device','${d.mac}','${esc(d.device_name || d.mac)}')">💬</button>
           <button class="btn-p btn-sm" onclick="openDevModal('${cid}',${i})">✏️</button>
           <button class="btn-r btn-sm" onclick="clearSlot('${cid}',${i})">🗑️</button>
         </div>
@@ -366,6 +384,7 @@ function renderSlots(cid, slots) {
   }
   return out;
 }
+
 function toggleExp(id) { expandedCust.has(id) ? expandedCust.delete(id) : expandedCust.add(id); renderCust(); }
 function openCustModal(id = "") {
   document.getElementById("editCId").value = id;
@@ -394,44 +413,95 @@ async function delCust(id) {
   for (const d of (customersData[id]?.devices || [])) if (d?.mac) await fetch(`${DB_URL}/devices/${d.mac}.json`, { method: "DELETE" });
   await fetch(`${DB_URL}/customers/${id}.json`, { method: "DELETE" }); loadAll();
 }
+
+function addPlaylistRow(p = {}) {
+  const box = document.getElementById("devPlaylistsBox");
+  const idx = box.children.length + 1;
+  const opts = `<option value="">-- Server Seçin --</option>` + getSortedServers().map(s => `<option value="${s}" ${(p.server_name || "") === s ? "selected" : ""}>${s}</option>`).join("");
+  const row = document.createElement("div");
+  row.className = "pl-row";
+  row.style.cssText = "background:var(--card2);border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:10px;";
+  row.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b style="color:var(--c);font-size:13px;">Liste #${idx}</b>
+      <button type="button" class="btn-r btn-sm" onclick="this.closest('.pl-row').remove()">🗑️ Listeyi Sil</button>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>Server Seçimi</label><select class="pl-srv" onchange="onRowSrvChange(this)">${opts}</select></div>
+      <div class="fg"><label>Liste Rumuzu</label><input class="pl-rumuz" value="${esc(p.rumuz || "")}" placeholder="Örn: Spor, Yedek"></div>
+    </div>
+    <div class="fg"><label>Sunucu URL</label><input class="pl-url" value="${esc(p.url || "")}" placeholder="http://sunucu:8080"></div>
+    <div class="g2">
+      <div class="fg"><label>Kullanıcı Adı</label><input class="pl-user" value="${esc(p.user || "")}" placeholder="Kullanıcı adı"></div>
+      <div class="fg"><label>Şifre</label><input class="pl-pass" value="${esc(p.pass || "")}" placeholder="Şifre"></div>
+    </div>
+  `;
+  box.appendChild(row);
+}
+function onRowSrvChange(sel) {
+  const row = sel.closest(".pl-row");
+  const u = getSrvUrl(sel.value);
+  if (u) row.querySelector(".pl-url").value = u;
+  const rIn = row.querySelector(".pl-rumuz");
+  if (!rIn.value.trim() && sel.value) rIn.value = sel.value;
+}
 function openDevModal(cid, idx) {
   const c = customersData[cid]; if (!c) return;
   document.getElementById("dCustId").value = cid; document.getElementById("dSlotIdx").value = idx;
   const d = (c.devices || [])[idx] || {};
-  const initSrv = d.server_name || c.server_name || "";
-  fillDevSrvSelect(initSrv);
   document.getElementById("dTitle").textContent = `${c.name} — ${idx + 1}. Cihaz`;
   document.getElementById("dNameIn").value = d.device_name || "";
   document.getElementById("dMacIn").value = d.mac || "";
   document.getElementById("dKeyIn").value = d.key || "";
-  document.getElementById("dUrlIn").value = d.url || getSrvUrl(initSrv) || "";
-  document.getElementById("dUserIn").value = d.user || "";
-  document.getElementById("dPassIn").value = d.pass || "";
-  document.getElementById("dLabelIn").value = d.label || "";
+
+  const box = document.getElementById("devPlaylistsBox");
+  box.innerHTML = "";
+  const pls = getDevPlaylists(d);
+  if (pls.length > 0) pls.forEach(p => addPlaylistRow(p));
+  else addPlaylistRow({ server_name: c.server_name || "", url: getSrvUrl(c.server_name || "") });
+
   const s1 = (c.devices || [])[0];
-  document.getElementById("btnCopy1").style.display = (idx > 0 && s1?.user) ? "inline-flex" : "none";
+  document.getElementById("btnCopy1").style.display = (idx > 0 && s1?.mac) ? "inline-flex" : "none";
   document.getElementById("devModal").classList.add("show");
 }
 function copySlot1() {
   const s1 = (customersData[document.getElementById("dCustId").value]?.devices || [])[0]; if (!s1) return;
-  if (s1.server_name) document.getElementById("dSrvSel").value = s1.server_name;
-  document.getElementById("dUrlIn").value = s1.url || ""; document.getElementById("dUserIn").value = s1.user || "";
-  document.getElementById("dPassIn").value = s1.pass || ""; document.getElementById("dLabelIn").value = s1.label || "";
-  toast("📋 1. cihazdan kopyalandı!");
+  const box = document.getElementById("devPlaylistsBox");
+  box.innerHTML = "";
+  getDevPlaylists(s1).forEach(p => addPlaylistRow(p));
+  toast("📋 1. cihazın tüm listeleri kopyalandı!");
 }
 async function saveDev() {
   const cid = document.getElementById("dCustId").value, idx = Number(document.getElementById("dSlotIdx").value), c = customersData[cid];
-  const mac = document.getElementById("dMacIn").value.trim().toUpperCase(), srv = document.getElementById("dSrvSel").value.trim();
-  const url = normUrl(document.getElementById("dUrlIn").value) || getSrvUrl(srv);
-  const user = document.getElementById("dUserIn").value.trim(), pass = document.getElementById("dPassIn").value.trim();
-  const label = document.getElementById("dLabelIn").value.trim() || srv || user;
+  const mac = document.getElementById("dMacIn").value.trim().toUpperCase();
   if (mac.length !== 17) return toast("⚠️ Geçerli MAC girin!");
+
+  const rows = Array.from(document.querySelectorAll("#devPlaylistsBox .pl-row"));
+  const playlists = rows.map(r => {
+    const srv = r.querySelector(".pl-srv").value.trim();
+    const url = normUrl(r.querySelector(".pl-url").value) || getSrvUrl(srv);
+    const user = r.querySelector(".pl-user").value.trim();
+    const pass = r.querySelector(".pl-pass").value.trim();
+    const rumuz = r.querySelector(".pl-rumuz").value.trim() || srv || user;
+    return { server_name: srv, rumuz, url, user, pass };
+  }).filter(p => p.url || p.user || p.server_name);
+
   if (!c.devices) c.devices = [];
   const oldMac = c.devices[idx]?.mac;
   if (oldMac && oldMac !== mac) await fetch(`${DB_URL}/devices/${oldMac}.json`, { method: "DELETE" });
-  c.devices[idx] = { device_name: document.getElementById("dNameIn").value.trim() || `Cihaz ${idx + 1}`, mac, key: document.getElementById("dKeyIn").value.trim(), server_name: srv, label, url, user, pass };
+
+  const first = playlists[0] || {};
+  c.devices[idx] = {
+    device_name: document.getElementById("dNameIn").value.trim() || `Cihaz ${idx + 1}`,
+    mac, key: document.getElementById("dKeyIn").value.trim(),
+    server_name: first.server_name || "", label: first.rumuz || "",
+    url: first.url || "", user: first.user || "", pass: first.pass || "",
+    playlists
+  };
+
   await fetch(`${DB_URL}/customers/${cid}.json`, { method: "PUT", body: JSON.stringify(c) });
-  await syncDevRoot(c, c.devices[idx]); closeM("devModal"); toast("✅ Cihaz kaydedildi!"); loadAll();
+  await syncDevRoot(c, c.devices[idx]);
+  closeM("devModal"); toast("✅ Cihaz ve listeleri kaydedildi!"); loadAll();
 }
 async function clearSlot(cid, idx) {
   if (!confirm("Cihaz silinsin mi?")) return;
@@ -442,10 +512,24 @@ async function clearSlot(cid, idx) {
 }
 async function syncDevRoot(c, d) {
   if (!d?.mac) return;
-  const ex = devicesData[d.mac] || {}, srv = d.server_name || c.server_name || "", u = normUrl(d.url) || getSrvUrl(srv);
-  await fetch(`${DB_URL}/devices/${d.mac}.json`, { method: "PUT", body: JSON.stringify({ ...ex, key: d.key || "", rumuz: d.label || c.name || d.user || "", url: u, user: d.user || "", pass: d.pass || "", server_name: srv, customer_id: c.name || "", active: c.active !== false, playlists: u ? [{ rumuz: d.label || d.user, url: u, user: d.user, pass: d.pass }] : [] }) });
+  const ex = devicesData[d.mac] || {};
+  const pls = getDevPlaylists(d).map(p => ({
+    rumuz: p.rumuz || p.server_name || p.user || "Liste",
+    url: normUrl(p.url) || getSrvUrl(p.server_name),
+    user: p.user || "", pass: p.pass || ""
+  })).filter(p => p.url);
+  const first = pls[0] || {};
+  await fetch(`${DB_URL}/devices/${d.mac}.json`, {
+    method: "PUT",
+    body: JSON.stringify({
+      ...ex, key: d.key || "", rumuz: first.rumuz || c.name || "",
+      url: first.url || "", user: first.user || "", pass: first.pass || "",
+      customer_id: c.name || "", active: c.active !== false, playlists: pls
+    })
+  });
 }
 async function syncCustRoot(c) { for (const d of (c?.devices || [])) if (d?.mac) await syncDevRoot(c, d); }
+
 function openBcastModal() {
   document.getElementById("mType").value = "broadcast"; document.getElementById("mTarget").value = "";
   document.getElementById("mTitle").textContent = "📢 Grup / Genel Duyuru"; document.getElementById("mSrvGrp").style.display = "block";
@@ -453,22 +537,40 @@ function openBcastModal() {
   document.getElementById("mBodyIn").value = ""; document.getElementById("msgModal").classList.add("show");
 }
 function openMsg(type, id, lbl) {
-  document.getElementById("mType").value = type; document.getElementById("mTarget").value = id;
-  document.getElementById("mSrvGrp").style.display = "none"; document.getElementById("mTitle").textContent = `💬 ${lbl}`;
-  document.getElementById("mBodyIn").value = ""; document.getElementById("msgModal").classList.add("show");
+  document.getElementById("mType").value = type;
+  document.getElementById("mTarget").value = id;
+  document.getElementById("mSrvGrp").style.display = "none";
+  const scopeText = type === "customer" ? "Tüm Cihazlarına" : "Sadece Bu Cihaza";
+  document.getElementById("mTitle").textContent = `💬 ${lbl} (${scopeText})`;
+  document.getElementById("mBodyIn").value = "";
+  document.getElementById("msgModal").classList.add("show");
 }
+
 async function sendMsg() {
   const type = document.getElementById("mType").value, id = document.getElementById("mTarget").value, msg = document.getElementById("mBodyIn").value.trim();
   if (!msg) return toast("⚠️ Mesaj yazın!");
   const ann = { id: "msg_" + Date.now(), title: document.getElementById("mHeadIn").value.trim() || "📢 Duyuru", message: msg, active: true, timestamp: Date.now() };
-  if (type === "device") await fetch(`${DB_URL}/devices/${id}/announcement.json`, { method: "PUT", body: JSON.stringify(ann) });
-  else if (type === "customer") { for (const d of (customersData[id]?.devices || [])) if (d?.mac) await fetch(`${DB_URL}/devices/${d.mac}/announcement.json`, { method: "PUT", body: JSON.stringify(ann) }); }
-  else {
+  let onlineHit = 0, offlineHit = 0;
+
+  if (type === "device") {
+    await fetch(`${DB_URL}/devices/${id}/announcement.json`, { method: "PUT", body: JSON.stringify(ann) });
+    isOn(devicesData[id]) ? onlineHit++ : offlineHit++;
+  } else if (type === "customer") {
+    for (const d of (customersData[id]?.devices || [])) {
+      if (d?.mac) {
+        await fetch(`${DB_URL}/devices/${d.mac}/announcement.json`, { method: "PUT", body: JSON.stringify(ann) });
+        isOn(devicesData[d.mac]) ? onlineHit++ : offlineHit++;
+      }
+    }
+  } else {
     const srv = document.getElementById("mSrvSel").value;
     if (srv === "ALL") await fetch(`${DB_URL}/global_announcement.json`, { method: "PUT", body: JSON.stringify(ann) });
-    else for (const c of Object.values(customersData)) for (const d of (c?.devices || [])) if (d?.mac && (d.server_name || c.server_name || "").trim() === srv) await fetch(`${DB_URL}/devices/${d.mac}/announcement.json`, { method: "PUT", body: JSON.stringify(ann) });
+    else for (const c of Object.values(customersData)) for (const d of (c?.devices || [])) if (d?.mac && getDevPlaylists(d).some(p => (p.server_name || "").trim() === srv)) await fetch(`${DB_URL}/devices/${d.mac}/announcement.json`, { method: "PUT", body: JSON.stringify(ann) });
   }
-  closeM("msgModal"); toast("🚀 Mesaj gönderildi!");
+  closeM("msgModal");
+  if (type === "broadcast") toast("🚀 Grup / Genel duyuru yayınlandı!");
+  else toast(`🚀 Gönderildi! (${onlineHit} Online anlık, ${offlineHit} Çevrimdışı yayında görecek)`);
+  loadAll();
 }
 async function clearMsg() {
   const type = document.getElementById("mType").value, id = document.getElementById("mTarget").value;
@@ -482,8 +584,15 @@ async function importLegacy() {
   let cnt = 0;
   for (const [mac, d] of Object.entries(devicesData)) {
     if (!d || ex.has(mac)) continue;
-    const pl = (d.playlists && d.playlists[0]) || {};
-    await fetch(`${DB_URL}/customers/cust_imp_${mac.replace(/:/g, "")}.json`, { method: "PUT", body: JSON.stringify({ name: d.rumuz || d.user || mac, active: d.active !== false, devices: [{ device_name: d.rumuz || "Cihaz 1", mac, key: d.key || "", server_name: d.server_name || "", label: pl.rumuz || d.rumuz || "", url: pl.url || d.url || "", user: pl.user || d.user || "", pass: pl.pass || d.pass || "" }] }) });
+    const rawPls = (Array.isArray(d.playlists) && d.playlists.length > 0) ? d.playlists : [{ rumuz: d.rumuz || "", url: d.url || "", user: d.user || "", pass: d.pass || "" }];
+    const mappedPls = rawPls.map(p => ({ server_name: d.server_name || "", rumuz: p.rumuz || "", url: p.url || "", user: p.user || "", pass: p.pass || "" }));
+    await fetch(`${DB_URL}/customers/cust_imp_${mac.replace(/:/g, "")}.json`, {
+      method: "PUT",
+      body: JSON.stringify({
+        name: d.rumuz || d.user || mac, active: d.active !== false,
+        devices: [{ device_name: d.rumuz || "Cihaz 1", mac, key: d.key || "", playlists: mappedPls }]
+      })
+    });
     cnt++;
   }
   toast(cnt ? `📥 ${cnt} kayıt aktarıldı!` : "Aktarılacak kayıt yok."); loadAll();
